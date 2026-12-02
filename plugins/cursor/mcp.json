@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flinger": {
+      "command": "npx",
+      "args": ["-y", "flinger-mcp@0.2.2"]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "flinger",
+  "version": "0.2.2",
+  "description": "Put a website or web app online from Cursor and get its web address.",
+  "author": { "name": "Flinger" },
+  "homepage": "https://flinger.ai/mcp/",
+  "repository": "https://github.com/flingerapps/mcp",
+  "license": "MIT",
+  "keywords": ["deploy", "publish", "website", "hosting"],
+  "logo": "logo.png"
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.flinger/mcp",
+  "title": "Flinger",
+  "description": "Put a website or web app online from your AI assistant and get its web address.",
+  "version": "0.2.2",
+  "websiteUrl": "https://go.flinger.ai",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "flinger-mcp",
+      "version": "0.2.2",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "FLINGER_KEY",
+          "description": "Account key from Flinger (Settings, Connected tools). Optional: needed to update apps and check status.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

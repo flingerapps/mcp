@@ -1,0 +1,305 @@
+// The six tools, and nothing more. `delete` is absent on purpose: an agent must not be able to destroy
+// somebody's live app. Handlers return plain text written for the model to repeat to a person.
+import * as path from "node:path";
+import { matchApps, type App } from "./apps.js";
+import { FlingerClient, FlingerError } from "./client.js";
+import { collectFiles, filterFiles, type Skipped } from "./files.js";
+import { address, summarize, type AppStatus } from "./summary.js";
+
+export interface ToolResult {
+  text: string;
+  isError?: boolean;
+}
+
+export interface Deps {
+  client: FlingerClient;
+  sleep?: (ms: number) => Promise<void>;
+  waitSeconds?: number; // how long deploy waits for "live" before handing back
+  keyTools?: boolean; // whether set_keys is offered, so replies only name tools that exist
+  host?: string; // the AI app's own name, as it introduced itself over MCP
+}
+
+const NO_KEY =
+  "This needs the account key. In Flinger → Settings → Connected tools make a key, then set it as FLINGER_KEY in this MCP server's config. " +
+  "(Deploying without a key still works, but creates an unclaimed app that is taken down after 1 hour unless the person claims it.)";
+
+const ok = (text: string): ToolResult => ({ text });
+const fail = (e: unknown): ToolResult => ({
+  text: e instanceof FlingerError || e instanceof Error ? e.message : String(e),
+  isError: true,
+});
+const via = (url?: string) => (url ? url + (url.includes("?") ? "&" : "?") + "via=mcp" : url);
+
+interface AppList {
+  apps?: App[];
+  build?: AppStatus; // a build with no app record yet (queued, or failed before one was made)
+}
+
+/** The account's apps matching `wanted`, checked here rather than trusting the server's filter. */
+async function findApps(c: FlingerClient, wanted: string): Promise<{ hits: App[]; build?: AppStatus }> {
+  const named = await c.request<AppList>("GET", "/v1/account/apps", { query: { name: wanted } });
+  let hits = matchApps(named.apps ?? [], wanted);
+  // the server filters by name only: an id, an address or another spelling needs the whole list
+  if (!hits.length) hits = matchApps((await c.request<AppList>("GET", "/v1/account/apps")).apps ?? [], wanted);
+  return { hits, build: hits.length ? undefined : named.build };
+}
+
+function onlyOne(hits: App[], wanted: string): App {
+  if (!hits.length)
+    throw new Error(`No app called "${wanted}" in this account. Use status with no name to see the account's apps.`);
+  if (hits.length > 1)
+    throw new Error(
+      `More than one app matches "${wanted}":\n` +
+        hits.map((a) => `- ${a.name} — ${a.fqdn ?? "no address yet"} (id ${a.tenant_id})`).join("\n") +
+        "\nNothing was changed. Ask the person which one they mean, then pass its address or id.",
+    );
+  return hits[0];
+}
+
+async function resolveApp(c: FlingerClient, wanted: string): Promise<App> {
+  if (!c.hasKey) throw new Error(NO_KEY);
+  const { hits } = await findApps(c, wanted);
+  if (hits.length) return onlyOne(hits, wanted);
+  // an app beyond the end of the list can still be asked for by id
+  try {
+    const app = await c.request<App>("GET", `/v1/account/apps/${encodeURIComponent(wanted)}`);
+    if (app.tenant_id === wanted) return app;
+  } catch (e) {
+    if (!(e instanceof FlingerError && e.status === 404)) throw e;
+  }
+  return onlyOne([], wanted);
+}
+
+// ── deploy ────────────────────────────────────────────────────────────────────────────────────────────────────
+export interface DeployArgs {
+  path?: string;
+  files?: Record<string, string>;
+  name?: string;
+  region?: string;
+}
+
+/**
+ * Which AI the deploy came from. Flinger keeps only names it recognises ("claude-ai" counts as Claude), so the
+ * host's own name goes first; the marker keeps MCP visible, and the cut keeps it inside the 60 characters read.
+ */
+function builtWith(host?: string): string {
+  const name = host?.trim().slice(0, 50);
+  return name ? `${name} (MCP)` : "MCP";
+}
+
+const LISTED = 20;
+function leftOut(skipped: Skipped[], keyTools?: boolean): string[] {
+  const list = (s: Skipped[]) =>
+    s.slice(0, LISTED).map((x) => `${x.path} (${x.why})`).join(", ") +
+    (s.length > LISTED ? `, and ${s.length - LISTED} more` : "");
+  const secrets = skipped.filter((s) => s.secret);
+  const others = skipped.filter((s) => !s.secret && !s.routine);
+  const lines: string[] = [];
+  if (secrets.length)
+    lines.push(
+      `Not uploaded, to keep secrets on this machine: ${list(secrets)}. If the app needs a value from these, ` +
+        (keyTools ? "use set_keys." : "the person adds it in Flinger, under the app's keys."),
+    );
+  if (others.length)
+    lines.push(`Not uploaded, so anything that depends on these will be missing: ${list(others)}. Tell the person.`);
+  return lines;
+}
+
+export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
+  try {
+    if (!a.path && !a.files) return { text: "Give either `path` (the project folder) or `files` ({ \"path\": \"text\" }).", isError: true };
+    if (a.path && !path.isAbsolute(a.path))
+      return { text: `\`path\` must be the full path to the project folder, not "${a.path}".`, isError: true };
+    const got = a.path ? await collectFiles(a.path) : filterFiles(a.files!);
+    // A name is how a later deploy finds this app again, so a folder deploy always has one.
+    const name = a.name?.trim() || (a.path ? path.basename(path.resolve(a.path)) : undefined);
+    const c = d.client;
+
+    // Is this an update? Asked BEFORE uploading: afterwards a new app and an old one look the same.
+    // If the question can't be answered (undefined), the reply below stays as cautious as for an update.
+    const before: App[] | undefined =
+      c.hasKey && name ? await findApps(c, name).then((f) => f.hits, () => undefined) : [];
+
+    const res = await c.request<any>("POST", "/v1/fling", {
+      body: { files: got.files, name, region: a.region, built_with: builtWith(d.host), ...(c.key ? { flinger_key: c.key } : {}) },
+    });
+    if (res.agent_key) c.agentKey = res.agent_key;
+
+    if (res.action === "need_region_choice") {
+      const opts = (res.needs_region ?? []).map((r: any) => `- ${r.id}: ${r.label}${r.default ? " (default)" : ""} — ${r.detail}`).join("\n");
+      return ok(`${res.reply}\nAsk the person which region, then call deploy again with \`region\`. It can't be changed later without downtime.\n${opts}`);
+    }
+    // A question back means nothing was deployed, even when the reply says ok and names an existing app.
+    if (/^(need|confirm)_/.test(res.action ?? "")) {
+      return {
+        text:
+          `Nothing was deployed. Flinger asked: ${res.reply ?? res.action}\n` +
+          (c.hasKey
+            ? "Ask the person, then deploy again with the `name` they choose."
+            : "To update an app in their account, the person sets FLINGER_KEY in this MCP server's config. To make a separate app, deploy with a different `name`."),
+        isError: true,
+      };
+    }
+    if (res.ok === false) {
+      const probs = (res.problems ?? []).map((p: any) => `- ${p.file ?? "?"}${p.line ? `:${p.line}` : ""} ${p.what ?? p.kind ?? ""}${p.fix ? ` → ${p.fix}` : ""}`).join("\n");
+      const text = [`Flinger didn't deploy this. ${res.reply ?? ""}`.trim(), probs, ...leftOut(got.skipped, d.keyTools)];
+      return { text: text.filter(Boolean).join("\n"), isError: true };
+    }
+
+    const updating =
+      !res.claim_url &&
+      (!before || (res.tenant_id ? before.some((x) => x.tenant_id === res.tenant_id) : before.length > 0));
+    // with two apps of one name and no id in the reply, there's no telling which one to watch
+    const old = !updating ? undefined : (before?.find((x) => x.tenant_id === res.tenant_id) ?? (before?.length === 1 ? before[0] : undefined));
+    const { status, rebuilt } = await waitUntilSettled(d, res, name, updating, old);
+    const who = name ?? status.name;
+    const lines: string[] = [];
+    if (updating && !status.failed && status.state !== "ROLLED_BACK") {
+      const url = address(status.fqdn);
+      // never "your change is live": Flinger also answers "live" while an old version serves after a failed build
+      lines.push(
+        `Flinger accepted the deploy of "${who}"${url ? ` (${url})` : ""}. ` +
+          (rebuilt && status.live
+            ? "It rebuilt and is answering, but Flinger can't confirm which version that is. "
+            : "It isn't finished or can't be confirmed yet. ") +
+          "The previous version can stay up while a new one builds or if it fails, so don't say the change is live " +
+          "until the person (or you) has opened the app and seen it.",
+      );
+    } else lines.push(summarize({ ...status, name: who }));
+
+    if (res.claim_url) {
+      lines.push(
+        `This is an UNCLAIMED app: it is taken down after about 1 hour unless the person opens ${via(res.claim_url)} to claim it. Tell them this.`,
+      );
+    }
+    if (res.plan_note) lines.push(res.plan_note);
+    if (res.ai_note) lines.push(res.ai_note);
+    if (res.missing_secrets?.length)
+      lines.push(
+        `The app needs these keys before parts of it work: ${res.missing_secrets.join(", ")}. ` +
+          (d.keyTools
+            ? "Ask the person for them, then use set_keys."
+            : `The person adds them in Flinger, under the app's keys${res.claim_url ? " (after claiming it)" : ""}.`),
+      );
+    lines.push(...leftOut(got.skipped, d.keyTools));
+    return { text: lines.join("\n"), isError: status.failed || status.state === "ROLLED_BACK" };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/**
+ * Poll until the deploy settles. During an update the first answers still describe the OLD version, so "live"
+ * only counts once the app has been seen rebuilding (`rebuilt`), and an old failure isn't the new one's.
+ */
+async function waitUntilSettled(
+  d: Deps,
+  res: any,
+  name: string | undefined,
+  updating: boolean,
+  old: App | undefined,
+): Promise<{ status: AppStatus; rebuilt: boolean }> {
+  const sleep = d.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)));
+  const deadline = Date.now() + (d.waitSeconds ?? 60) * 1000;
+  const c = d.client;
+  const tenantId: string | undefined = res.tenant_id || old?.tenant_id;
+  let last: AppStatus = { fqdn: res.fqdn ?? old?.fqdn, live: false, state: res.queued ? "queued" : "building" };
+  let rebuilt = false;
+  // two apps of one name and no id back: nothing trustworthy to poll
+  if (updating && !tenantId) return { status: last, rebuilt };
+  for (;;) {
+    try {
+      let seen: AppStatus | undefined;
+      if (res.claim_id && res.poll_secret) {
+        const s = await c.request<any>("GET", `/v1/fling/${res.claim_id}`, { headers: { "x-poll-secret": res.poll_secret } });
+        seen = { fqdn: s.fqdn, live: s.live, failed: s.failed, state: s.deploy_state ?? s.state, why: s.why };
+      } else if (tenantId) {
+        seen = await c.request<any>("GET", `/v1/account/apps/${tenantId}`);
+      } else if (c.hasKey && name) {
+        // queued: no app record yet — look it up by name once the worker has made it
+        const found = await findApps(c, name);
+        seen = found.hits[0] ?? found.build;
+      }
+      if (seen) {
+        if (!seen.live && !seen.failed) rebuilt = true;
+        if (updating && old?.failed && seen.failed && !rebuilt) seen = { ...seen, failed: false, state: "queued" };
+        last = { ...seen, fqdn: seen.fqdn ?? last.fqdn };
+      }
+    } catch (e) {
+      if (e instanceof FlingerError && e.status === 404) break; // status route unavailable: report what we know
+    }
+    const settled = last.failed || last.state === "ROLLED_BACK" || (last.live && (!updating || rebuilt));
+    if (settled || Date.now() >= deadline) break;
+    await sleep(3000);
+  }
+  return { status: last, rebuilt };
+}
+
+// ── status ────────────────────────────────────────────────────────────────────────────────────────────────────
+export async function status(d: Deps, a: { app?: string }): Promise<ToolResult> {
+  try {
+    if (!d.client.hasKey) return { text: NO_KEY, isError: true };
+    if (!a.app) {
+      const r = await d.client.request<AppList>("GET", "/v1/account/apps");
+      if (!r.apps?.length) return ok("This account has no apps yet.");
+      return ok(r.apps.map((s) => `- ${summarize(s)}`).join("\n"));
+    }
+    const { hits, build } = await findApps(d.client, a.app);
+    if (build) return ok(summarize({ ...build, name: a.app }));
+    const app = hits.length ? onlyOne(hits, a.app) : await resolveApp(d.client, a.app);
+    // the single-app route also says why a deploy failed
+    return ok(summarize(app.failed ? await d.client.request<App>("GET", `/v1/account/apps/${app.tenant_id}`) : app));
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── logs ──────────────────────────────────────────────────────────────────────────────────────────────────────
+export async function logs(d: Deps, a: { app: string; lines?: number }): Promise<ToolResult> {
+  try {
+    const app = await resolveApp(d.client, a.app);
+    const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/logs`, { query: { lines: String(a.lines ?? 100) } });
+    const text = Array.isArray(r.lines) ? r.lines.join("\n") : (r.logs ?? "");
+    return ok(text || "No log lines yet.");
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── rollback ──────────────────────────────────────────────────────────────────────────────────────────────────
+export async function rollback(d: Deps, a: { app: string }): Promise<ToolResult> {
+  try {
+    const app = await resolveApp(d.client, a.app);
+    const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/rollback`);
+    return ok(r.message || `"${a.app}" is back on its previous version.`);
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── set_keys ──────────────────────────────────────────────────────────────────────────────────────────────────
+export async function setKeys(d: Deps, a: { app: string; keys: Record<string, string> }): Promise<ToolResult> {
+  try {
+    const names = Object.keys(a.keys ?? {});
+    if (!names.length) return { text: "No keys given. Pass { NAME: value }.", isError: true };
+    const app = await resolveApp(d.client, a.app);
+    await d.client.request("POST", `/v1/account/apps/${app.tenant_id}/keys`, { body: { secrets: a.keys } });
+    // names only — values are never echoed back
+    return ok(`Stored ${names.join(", ")} for "${a.app}". The app is rebuilding to pick them up; check status shortly.`);
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── ask ───────────────────────────────────────────────────────────────────────────────────────────────────────
+export async function ask(d: Deps, a: { app: string; question: string }): Promise<ToolResult> {
+  try {
+    const app = await resolveApp(d.client, a.app);
+    const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/ask`, { query: { q: a.question } });
+    return ok(r.answer ?? r.reply ?? "Flinger had no answer for that.");
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export { address };

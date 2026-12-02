@@ -1,0 +1,20 @@
+{
+  "name": "flinger",
+  "version": "0.2.2",
+  "description": "Put a website or web app online from Claude and get its web address.",
+  "author": { "name": "Flinger", "url": "https://flinger.ai" },
+  "homepage": "https://flinger.ai/mcp/",
+  "repository": "https://github.com/flingerapps/mcp",
+  "license": "MIT",
+  "keywords": ["deploy", "publish", "website", "hosting"],
+  "userConfig": {
+    "flinger_key": {
+      "type": "string",
+      "title": "Flinger key (optional)",
+      "description": "Leave empty to try it without an account. To update your apps, make a key in Flinger under Settings, Connected tools.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    }
+  }
+}

@@ -1,0 +1,173 @@
+# Flinger MCP server
+
+**Put the website or app your AI assistant just built online, without leaving the conversation.**
+
+This [MCP](https://modelcontextprotocol.io) server connects Claude, Cursor and other AI tools to [Flinger](https://go.flinger.ai). Ask your assistant to publish your project and it gives you back a web address.
+
+```
+You:        Put this online.
+Assistant:  Flinger deployed it: https://your-app.flinger.ai
+            Open this link within the hour to claim it and keep it: …
+```
+
+## Quick start
+
+No account or key is needed for a first try. Set up your app below, then ask your assistant: **"Put this project online with Flinger."**
+
+All setups except the Claude Desktop extension need [Node.js](https://nodejs.org) 18 or newer.
+
+### Claude Desktop
+
+**Extension (no setup):** download [flinger.mcpb](https://flinger.ai/downloads/flinger.mcpb), double-click it and approve the install. It asks for your Flinger key, which you can leave empty. To update, install the newer file.
+
+**Or edit the config:** Settings → Developer → Edit Config, add the [standard entry](#the-standard-entry), then quit and reopen Claude.
+
+### Command line tools
+
+| Tool | Run |
+|---|---|
+| Claude Code | `claude mcp add flinger -- npx -y flinger-mcp@latest` |
+| Codex (CLI, IDE extension, ChatGPT desktop app) | `codex mcp add flinger -- npx -y flinger-mcp@latest` |
+| GitHub Copilot CLI | `copilot mcp add flinger -- npx -y flinger-mcp@latest` |
+| VS Code | `code --add-mcp '{"name":"flinger","type":"stdio","command":"npx","args":["-y","flinger-mcp@latest"]}'` |
+| Grok Build | `grok mcp add flinger -- npx -y flinger-mcp@latest` |
+| Devin Desktop (formerly Windsurf) and Devin CLI | `devin mcp add flinger -s user -- npx -y flinger-mcp@latest` |
+| Cline CLI | `cline mcp add flinger --yes -- npx -y flinger-mcp@latest` |
+
+### Apps with a config file
+
+Add the [standard entry](#the-standard-entry) to the file for your app.
+
+| App | File |
+|---|---|
+| Cursor | `~/.cursor/mcp.json` |
+| GitHub Copilot (shared with the CLI) | `~/.copilot/mcp-config.json` |
+| Antigravity CLI | `~/.gemini/config/mcp_config.json` |
+| Gemini CLI | `~/.gemini/settings.json` |
+| Devin Desktop | `~/.config/devin/mcp_config.json` |
+| Qwen Code | `~/.qwen/settings.json` |
+| Cline (editor extension) | MCP Servers → Configure → Configure MCP Servers |
+
+### The standard entry
+
+```json
+{
+  "mcpServers": {
+    "flinger": {
+      "command": "npx",
+      "args": ["-y", "flinger-mcp@latest"]
+    }
+  }
+}
+```
+
+If the file already has an `mcpServers` section, add only the `flinger` part inside it.
+
+### Mistral Vibe CLI
+
+Add to `~/.vibe/config.toml`:
+
+```toml
+[[mcp_servers]]
+name = "flinger"
+transport = "stdio"
+command = "npx"
+args = ["-y", "flinger-mcp@latest"]
+```
+
+### Any other MCP app
+
+Use it if it can start a local (stdio) server: the command is `npx` and the arguments are `-y flinger-mcp@latest`.
+
+### Chats in a browser
+
+ChatGPT, Le Chat and other browser chats can't start a server on your computer. Copy **flinger.md** from [fling.md/install](https://fling.md/install) and paste it into the chat.
+
+## With or without a key
+
+| | Without a key | With a key |
+|---|---|---|
+| Where the app goes | A new **unclaimed** app, with a claim link | Straight into your Flinger account |
+| How long it stays | About 1 hour unless you claim it | Under your account's plan |
+| Deploying again | Makes another new app | Updates the app with the same name |
+| Checking status | Not available | Available |
+
+To use a key, make one in [Flinger](https://go.flinger.ai) → **Settings** → **Connected tools**, then give it to the server as `FLINGER_KEY`.
+
+- **Claude Desktop extension:** paste it into the extension's settings.
+- **Command line:** Claude Code, Codex and Copilot CLI take `--env FLINGER_KEY=your-key` before the `--`. Run the tool's remove command first if you already added Flinger.
+- **JSON config files:** add `env` to the entry:
+
+```json
+"flinger": {
+  "command": "npx",
+  "args": ["-y", "flinger-mcp@latest"],
+  "env": { "FLINGER_KEY": "your-key" }
+}
+```
+
+- **Mistral Vibe:** add `env = { FLINGER_KEY = "your-key" }` to the block.
+
+Anyone who has your key can deploy to your account, so keep it out of your code and repositories. You can revoke it on the same screen.
+
+## Tools
+
+| Tool | What it does |
+|---|---|
+| `deploy` | Uploads a project folder (or a set of files) and returns its address. The app is named after the folder unless you give a name. If Flinger refuses the app, you get the reason and, where known, the file, line and fix. |
+| `status` | Says whether an app is live, building or failed. With no app named, lists your apps. Needs a key. |
+
+After an **update**, open your app and check that the change is there. Flinger reports whether an app is answering, not which version, and the previous version can stay up while the new one builds or if it fails.
+
+## What gets uploaded
+
+When you deploy a folder:
+
+| Files | Limit |
+|---|---|
+| Text (code, HTML, CSS, JSON, SVG and so on) | 1 MB each, 8 MB in total |
+| Images (PNG, JPEG, GIF, WebP, AVIF, BMP, ICO) and fonts (WOFF, WOFF2, TTF, OTF, EOT) | 8 MB each, 25 MB in total |
+
+Files passed directly by the assistant, without a folder, are text only.
+
+**Left out:**
+
+- `node_modules`, `.git`, build caches and symlinks
+- Video, audio, PDF and other binary files, so link to them by URL
+- Files over the limits above
+- Secrets: env files (`.env`, `prod.env`, `.dev.vars`), keys and certificates, SSH keys, credential folders (`.aws`, `.ssh`), `secrets.json`, `credentials.json`, service account files, Terraform state, and files containing a private key or registry token
+
+The reply lists what was left out (apart from dependencies and tooling). Templates such as `.env.example` are uploaded. If your app needs a secret value, add it in Flinger under the app's keys.
+
+> **Check your folder first.** This is not a full secret scanner: an API key typed directly into a source file will be uploaded with it. So will every image in the folder, including screenshots your app doesn't use.
+
+## What it won't do
+
+It can't delete apps, buy domains, make payments or claim an app for you. Those stay with you.
+
+## Settings
+
+| Variable | Purpose |
+|---|---|
+| `FLINGER_KEY` | Your account key. Optional. |
+| `FLINGER_API` | A different API address. Defaults to `https://go.flinger.ai/api`. |
+
+## For maintainers
+
+| What | Where |
+|---|---|
+| Claude Desktop extension | `npm run mcpb` builds `build/flinger.mcpb` from [mcpb/manifest.json](mcpb/manifest.json) |
+| Claude plugin | [plugins/claude](plugins/claude) |
+| Cursor plugin | [plugins/cursor](plugins/cursor) |
+| Install notes for AI agents | [llms-install.md](llms-install.md) |
+| Registry entry | [server.json](server.json) |
+
+A release changes the version in all of these; `npm test` fails if they disagree. Publish the npm package before the plugins, which start that exact version.
+
+## Privacy and security
+
+Deploying uploads the files you choose to Flinger. See Flinger's [privacy policy](https://flinger.ai/policy/) and [terms](https://flinger.ai/terms/). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
+## License
+
+MIT, see [LICENSE](LICENSE).
