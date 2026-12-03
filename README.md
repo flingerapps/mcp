@@ -10,6 +10,32 @@ Assistant:  Flinger deployed it: https://your-app.flinger.ai
             Open this link within the hour to claim it and keep it: …
 ```
 
+## Overview
+
+### What is Flinger?
+
+Flinger is an MCP server that puts the website or web app your AI assistant just built online, without you leaving the conversation. Ask Claude, Cursor, VS Code, Codex or any MCP client to "put this online", and it uploads the project and hands back a live web address.
+
+You don't need an account, hosting setup, DNS or a deploy pipeline to try it. Your first app goes live straight away, with a link to claim it and keep it.
+
+### Key features
+
+- **One step from chat to live URL.** The `deploy` tool uploads a folder or a set of files and returns the address.
+- **No signup to start.** Deploys without a key create an unclaimed app you can claim later.
+- **Clear failures.** If a deploy is refused, you get the reason and, where known, the file, line and fix.
+- **Skips secrets.** `.env` files, keys, certificates, credential folders and Terraform state are left out of uploads, and the reply lists what was skipped.
+- **Safe by design.** It can't delete apps, buy domains, make payments or claim apps on your behalf.
+- **Works in most AI clients.** Claude Code, Claude Desktop, Cursor, VS Code, Codex, GitHub Copilot, Gemini CLI, Cline, Devin, Qwen Code, Mistral Vibe and any stdio MCP client.
+- **Open source** under the MIT license.
+
+### Use cases
+
+- **Prototypes:** share a working demo link minutes after your assistant writes it.
+- **Small businesses:** get a menu, booking page or simple shop online without touching hosting.
+- **Portfolios and landing pages:** publish a personal site straight from the chat.
+- **Internal tools:** put a quick dashboard or form where your team can open it.
+- **Iteration:** with a key, ask for a change and redeploy to the same address.
+
 ## Quick start
 
 No account or key is needed for a first try. Set up your app below, then ask your assistant: **"Put this project online with Flinger."**
