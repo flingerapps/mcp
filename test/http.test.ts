@@ -183,7 +183,7 @@ test("the bare address explains the whole setup, so only the address needs givin
     assert.equal(r.status, 200);
     const page = await r.text();
     for (const want of ["https://mcp.test/mcp", "https://x.test/api/oauth/authorize", "https://x.test/api/oauth/token",
-      "https://x.test/api/oauth/register", "deploy (write)", "account (read-only)"])
+      "https://x.test/api/oauth/register", "deploy (write)", "account (read-only)", "Title: Flinger"])
       assert.ok(page.includes(want), want);
   } finally {
     s.server.close();

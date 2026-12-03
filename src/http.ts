@@ -90,6 +90,15 @@ export function setupPage(opts: HttpOptions): string {
     "",
     "Puts websites and web apps online, in the person's own Flinger account.",
     "",
+    "## Listing (for a connector's name and description)",
+    "",
+    "- Title: Flinger",
+    "- Short description: Put the websites and web apps you build online, at a real address, in your own Flinger account.",
+    "- Description: Ask your assistant to publish what it built and get a live link back in seconds. Updating an app by name " +
+      "keeps the same address. Check whether an app is live, list your apps, and see your plan. You sign in to Flinger once " +
+      "and can revoke access any time in Flinger → Settings → Connected tools. Apps can't be deleted through the connector.",
+    "- Website: https://flinger.ai/mcp/",
+    "",
     "## Connect",
     "",
     `- MCP endpoint (Streamable HTTP): ${r.resource}`,
