@@ -16,7 +16,7 @@
       "environmentVariables": [
         {
           "name": "FLINGER_KEY",
-          "description": "Account key from Flinger (Settings, Connected tools). Optional: needed to update apps and check status.",
+          "description": "Account key from Flinger (Settings, Connected tools). Optional: the sign_in tool connects your account with a link instead.",
           "isRequired": false,
           "isSecret": true
         }

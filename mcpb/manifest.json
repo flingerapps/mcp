@@ -4,7 +4,7 @@
   "display_name": "Flinger",
   "version": "0.2.4",
   "description": "Put a website or web app online from your AI assistant and get its web address.",
-  "long_description": "Ask your assistant to publish a project folder. Flinger puts it online and returns the address. Without a key you get a claim link, and the app is removed after about an hour unless you claim it. With your Flinger key, deploying the same name updates the same app.\n\nUploads text, images and fonts, and leaves common secret files on your computer. It is not a full secret scanner, so check your folder before publishing.",
+  "long_description": "Ask your assistant to publish a project folder. Flinger puts it online and returns the address. Without a key you get a claim link, and the app is removed after about an hour unless you claim it. Once you sign in (ask your assistant to sign in to Flinger, or tick \"sign in the tool\" when claiming), deploying the same name updates the same app.\n\nUploads text, images and fonts, and leaves common secret files on your computer. It is not a full secret scanner, so check your folder before publishing.",
   "author": { "name": "Flinger", "url": "https://flinger.ai" },
   "homepage": "https://flinger.ai/mcp/",
   "license": "MIT",
@@ -22,13 +22,14 @@
   },
   "tools": [
     { "name": "deploy", "description": "Put a website or web app online and return its address." },
-    { "name": "status", "description": "Say whether an app is live, building or failed. Needs a Flinger key." }
+    { "name": "status", "description": "Say whether an app is live, building or failed. Needs sign-in." },
+    { "name": "sign_in", "description": "Connect this tool to your Flinger account with a link you approve." }
   ],
   "user_config": {
     "flinger_key": {
       "type": "string",
       "title": "Flinger key (optional)",
-      "description": "Leave empty to try it without an account. To update your apps, make a key in Flinger under Settings, Connected tools.",
+      "description": "Optional. Leave empty and sign in with a link instead, or paste a key made in Flinger under Settings, Connected tools.",
       "sensitive": true,
       "required": false,
       "default": ""
