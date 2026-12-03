@@ -1,7 +1,7 @@
 {
   "name": "flinger-mcp",
   "mcpName": "ai.flinger/mcp",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Flinger MCP server: put the website or web app your AI assistant just built online and get its web address. Works with Claude, Cursor, VS Code, Codex and more. mcprush verification: mcprush.com-23745d9fc251dc3364cb9f99",
   "license": "MIT",
   "type": "module",

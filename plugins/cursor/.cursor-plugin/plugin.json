@@ -1,6 +1,6 @@
 {
   "name": "flinger",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Put a website or web app online from Cursor and get its web address.",
   "author": { "name": "Flinger" },
   "homepage": "https://flinger.ai/mcp/",

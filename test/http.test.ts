@@ -189,3 +189,27 @@ test("the bare address explains the whole setup, so only the address needs givin
     s.server.close();
   }
 });
+
+test("a signed-in deploy that Flinger put up unclaimed (plan full) says so plainly, with no sign-in advice", async () => {
+  const fetchImpl = (async (u: URL) => {
+    if (String(u).endsWith("/v1/agent/me")) return new Response(JSON.stringify({ linked: true }));
+    if (String(u).endsWith("/v1/fling"))
+      return new Response(JSON.stringify({ ok: true, claim_url: "https://go.test/#/claim/c1?t=x", claim_id: "c1", poll_secret: "p",
+        fqdn: "blog.flinger.app", plan_full: true, plan_note: "Pro hosts up to 5 apps." }));
+    if (String(u).includes("/v1/fling/c1")) return new Response(JSON.stringify({ live: true, fqdn: "blog.flinger.app" }));
+    return new Response(JSON.stringify({ apps: [] }));
+  }) as unknown as typeof fetch;
+  const server = await startHttp(0, { host: "127.0.0.1", apiBase: "https://x.test/api", fetchImpl, waitSeconds: 0 });
+  try {
+    const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/mcp`;
+    const c = new Client({ name: "muse", version: "1.0.0" });
+    await c.connect(new StreamableHTTPClientTransport(new URL(url), { requestInit: { headers: { authorization: "Bearer fla_a.b" } } }));
+    const r: any = await c.callTool({ name: "deploy", arguments: { files: { "index.html": "x" }, name: "blog" } });
+    const text = r.content[0].text;
+    assert.match(text, /TEMPORARY app[\s\S]*plan is full[\s\S]*upgrade or free up room/);
+    assert.match(text, /status and list_apps won't show it/);
+    assert.doesNotMatch(text, /sign in the tool/i);
+  } finally {
+    server.close();
+  }
+});

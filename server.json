@@ -3,13 +3,13 @@
   "name": "ai.flinger/mcp",
   "title": "Flinger",
   "description": "Put a website or web app online from your AI assistant and get its web address.",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "websiteUrl": "https://go.flinger.ai",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "flinger-mcp",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "transport": {
         "type": "stdio"
       },

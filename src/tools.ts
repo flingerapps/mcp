@@ -177,7 +177,16 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       );
     } else lines.push(summarize({ ...status, name: who }));
 
-    if (res.claim_url) {
+    if (res.claim_url && d.hosted) {
+      // signed in, but Flinger put it up unclaimed (in practice: the plan is full). The connector is already signed in,
+      // so there is no tool to sign in at the claim, and status reads the account, which doesn't have this app yet.
+      lines.push(
+        `This went up as a TEMPORARY app, not in the person's account${res.plan_full ? " (their plan is full)" : ""}. ` +
+          `It is taken down after about 1 hour unless they open ${via(res.claim_url)} to claim it` +
+          `${res.plan_full ? ", where they can upgrade or free up room" : ""}. Tell them this. ` +
+          "Until it is claimed, status and list_apps won't show it; check it by opening the address.",
+      );
+    } else if (res.claim_url) {
       lines.push(
         `This is an UNCLAIMED app: it is taken down after about 1 hour unless the person opens ${via(res.claim_url)} to claim it. Tell them this. ` +
           `Also tell them to leave "Also sign in the tool that sent it" ticked when claiming: this tool is then signed in to their ` +
