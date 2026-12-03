@@ -3,12 +3,19 @@
 // sentences a model can act on.
 
 export const DEFAULT_API = "https://go.flinger.ai/api"; // production. Never bake a staging address in here.
-export const VERSION = "0.2.2";
+export const VERSION = "0.2.4";
+
+/** Where this tool's agent key is kept between runs, so signing in (or claiming an app) is remembered. */
+export interface KeyStore {
+  load(apiBase: string): string | undefined;
+  save(apiBase: string, key: string | undefined): void;
+}
 
 export interface ClientConfig {
   apiBase?: string;
   key?: string; // the account key (Flinger → Settings → Connected tools)
   fetchImpl?: typeof fetch;
+  store?: KeyStore;
 }
 
 export class FlingerError extends Error {
@@ -25,7 +32,8 @@ export class FlingerError extends Error {
 export class FlingerClient {
   readonly apiBase: string;
   readonly key?: string;
-  agentKey?: string; // issued on a first anonymous deploy; kept for this session only
+  private _agentKey?: string;
+  private readonly store?: KeyStore;
   private readonly doFetch: typeof fetch;
 
   constructor(cfg: ClientConfig = {}) {
@@ -34,10 +42,38 @@ export class FlingerClient {
     const key = cfg.key?.trim();
     this.key = key && !/^\$\{.*\}$/.test(key) ? key : undefined;
     this.doFetch = cfg.fetchImpl ?? fetch;
+    this.store = cfg.store;
+    try {
+      this._agentKey = this.store?.load(this.apiBase);
+    } catch {
+      /* an unreadable store is the same as none: the next deploy or sign-in issues a key */
+    }
+  }
+
+  /**
+   * This tool's identity with Flinger. Issued on the first anonymous deploy (or sign-in) and kept in the store, so
+   * once the person claims an app and signs the tool in, or approves a sign-in link, the tool speaks for their account.
+   */
+  get agentKey(): string | undefined {
+    return this._agentKey;
+  }
+  set agentKey(v: string | undefined) {
+    if (v === this._agentKey) return;
+    this._agentKey = v;
+    try {
+      this.store?.save(this.apiBase, v);
+    } catch {
+      /* not persisted: still works for this session */
+    }
   }
 
   get hasKey(): boolean {
     return !!this.key;
+  }
+
+  /** Whether account calls can be tried: with the account key, or with an agent key that may be signed in. */
+  get mayHaveAccount(): boolean {
+    return !!this.key || !!this._agentKey;
   }
 
   async request<T = any>(
@@ -90,10 +126,20 @@ export class FlingerClient {
         true,
       );
     }
-    if (status === 401)
+    if (status === 401) {
+      // only the agent key was sent and Flinger doesn't know it (deleted, or a different Flinger): start afresh
+      if (!this.key && this._agentKey && /unknown agent key|x-flinger-agent/i.test(detail)) this.agentKey = undefined;
       return new FlingerError(
-        detail ||
-          "Flinger didn't accept the key. It may have been replaced or revoked: make a new one in Flinger → Settings → Connected tools and set FLINGER_KEY.",
+        (detail ? detail + " " : "") +
+          (this.key
+            ? "The Flinger key (FLINGER_KEY) may have been replaced or revoked: make a new one in Flinger → Settings → Connected tools."
+            : "Use sign_in to connect this tool to the person's Flinger account."),
+        status,
+      );
+    }
+    if (status === 403 && !this.key && /isn't (linked|signed in)/i.test(detail))
+      return new FlingerError(
+        "This tool isn't signed in to a Flinger account yet. Use sign_in and give the person the link it returns.",
         status,
       );
     if (status === 403)

@@ -109,3 +109,93 @@ test("429 and 401 give actionable messages", async () => {
   const b = mock([() => ({ status: 401, body: {} })], "k.s");
   assert.match((await tools.status(b.deps, {})).text, /revoked/);
 });
+
+// ── signing in without FLINGER_KEY ─────────────────────────────────────────────────────────────────────────────
+import { defaultStorePath, fileStore } from "../src/store.js";
+import { statSync } from "node:fs";
+
+function memStore(initial?: string) {
+  const saved: (string | undefined)[] = [];
+  let v = initial;
+  return { saved, store: { load: () => v, save: (_b: string, k: string | undefined) => { v = k; saved.push(k); } } };
+}
+
+test("the agent key from an anonymous deploy is kept, so a later session is the same tool", async () => {
+  const s = memStore();
+  const fetchImpl = (async (u: URL) => {
+    const p = new URL(String(u)).pathname;
+    if (p === "/api/v1/fling") return new Response(JSON.stringify({ ok: true, claim_id: "c1", poll_secret: "ps", claim_url: "https://go.flinger.ai/#/claim/abc?t=1", agent_key: "a1.s" }));
+    return new Response(JSON.stringify({ live: true, fqdn: "cafe.flinger.ai" }));
+  }) as unknown as typeof fetch;
+  const c = new FlingerClient({ apiBase: "https://x.test/api", fetchImpl, store: s.store });
+  const r = await tools.deploy({ client: c, sleep: async () => {}, waitSeconds: 5 }, { files: { a: "b" }, name: "cafe" });
+  assert.match(r.text, /sign in the tool that sent it/);
+  assert.deepEqual(s.saved, ["a1.s"]);
+  assert.equal(new FlingerClient({ apiBase: "https://x.test/api", store: s.store }).agentKey, "a1.s");
+});
+
+test("a signed-in tool (agent key only, no FLINGER_KEY) can use status", async () => {
+  const m = mock([(u) => (u.pathname === "/api/v1/account/apps" ? { body: { apps: [{ tenant_id: "t1", name: "cafe", live: true, fqdn: "cafe.flinger.ai" }] } } : undefined)]);
+  m.client.agentKey = "a1.s";
+  const r = await tools.status(m.deps, {});
+  assert.ok(!r.isError, r.text);
+  assert.match(r.text, /cafe/);
+  assert.equal((m.calls[0].init.headers as any)["x-flinger-agent"], "a1.s");
+  assert.equal((m.calls[0].init.headers as any)["x-flinger-key"], undefined);
+});
+
+test("a tool that isn't signed in yet is pointed to sign_in", async () => {
+  const m = mock([() => ({ status: 403, body: { detail: "This tool isn't signed in to an account. Use the Flinger key, or sign the tool in." } })]);
+  m.client.agentKey = "a1.s";
+  const r = await tools.status(m.deps, { app: "cafe" });
+  assert.ok(r.isError);
+  assert.match(r.text, /sign_in/);
+});
+
+test("sign_in gives a link, keeps a newly issued key, and confirms once approved", async () => {
+  let linked = false;
+  const s = memStore();
+  const fetchImpl = (async (u: URL, init: RequestInit) => {
+    const p = new URL(String(u)).pathname;
+    if (init.method === "POST" && p === "/api/v1/agent/link")
+      return new Response(JSON.stringify({ url: "https://go.flinger.ai/#/link/CODE", expires_in_s: 900, signed_in_as: null, agent_key: "a2.s" }));
+    if (p === "/api/v1/agent/me") return new Response(JSON.stringify(linked ? { linked: true, account_hint: "a***@example.com" } : { linked: false }));
+    return new Response("{}", { status: 404 });
+  }) as unknown as typeof fetch;
+  const c = new FlingerClient({ apiBase: "https://x.test/api", fetchImpl, store: s.store });
+  const first = await tools.signIn({ client: c }, {});
+  assert.match(first.text, /#\/link\/CODE\?via=mcp/);
+  assert.match(first.text, /15 minutes/);
+  assert.equal(c.agentKey, "a2.s");
+  assert.deepEqual(s.saved, ["a2.s"]);
+  linked = true;
+  const second = await tools.signIn({ client: c }, {});
+  assert.match(second.text, /Signed in to Flinger as a\*\*\*@example\.com/);
+  assert.doesNotMatch(second.text, /#\/link/);
+});
+
+test("an agent key Flinger no longer knows is forgotten", async () => {
+  const s = memStore("old.s");
+  const fetchImpl = (async () => new Response(JSON.stringify({ detail: "Unknown agent key." }), { status: 401 })) as unknown as typeof fetch;
+  const c = new FlingerClient({ apiBase: "https://x.test/api", fetchImpl, store: s.store });
+  const r = await tools.status({ client: c }, {});
+  assert.ok(r.isError);
+  assert.match(r.text, /sign_in/);
+  assert.equal(c.agentKey, undefined);
+  assert.deepEqual(s.saved, [undefined]);
+});
+
+test("the file store keeps one key per Flinger address, readable only by its owner", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "flinger-home-"));
+  const file = defaultStorePath({ FLINGER_HOME: dir });
+  const st = fileStore(file);
+  assert.equal(st.load("https://a/api"), undefined);
+  st.save("https://a/api", "k1.s");
+  st.save("https://b/api", "k2.s");
+  assert.equal(fileStore(file).load("https://a/api"), "k1.s");
+  assert.equal(fileStore(file).load("https://b/api"), "k2.s");
+  assert.equal(statSync(file).mode & 0o777, 0o600);
+  st.save("https://a/api", undefined);
+  assert.equal(fileStore(file).load("https://a/api"), undefined);
+  assert.equal(fileStore(file).load("https://b/api"), "k2.s");
+});

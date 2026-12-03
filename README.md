@@ -34,7 +34,7 @@ You don't need an account, hosting setup, DNS or a deploy pipeline to try it. Yo
 - **Small businesses:** get a menu, booking page or simple shop online without touching hosting.
 - **Portfolios and landing pages:** publish a personal site straight from the chat.
 - **Internal tools:** put a quick dashboard or form where your team can open it.
-- **Iteration:** with a key, ask for a change and redeploy to the same address.
+- **Iteration:** once signed in, ask for a change and redeploy to the same address.
 
 ## Quick start
 
@@ -109,14 +109,31 @@ Use it if it can start a local (stdio) server: the command is `npx` and the argu
 
 ChatGPT, Le Chat and other browser chats can't start a server on your computer. Copy **flinger.md** from [fling.md/install](https://fling.md/install) and paste it into the chat.
 
-## With or without a key
+### As a remote connector (HTTP)
 
-| | Without a key | With a key |
+`flinger-mcp --http` serves MCP over Streamable HTTP at `POST /mcp` (port `$PORT`, default 8080), for platforms that connect to a URL instead of starting a local server. It is stateless and answers in JSON. Run it behind HTTPS on port 443 (the `Dockerfile` builds it).
+
+- **Auth:** your Flinger account key in a header, `Authorization: Bearer <key>` or `X-Flinger-Key: <key>`. Tools are listed without a key; every call needs one. Keys are never logged or stored.
+- **Tools:** `deploy` (write: `files`, optional `name` and `region`; returns the address and app id), `status` (read-only: one app), `list_apps` (read-only: every app with its id). The app is sent as `files`, since a remote server can't read your folders.
+
+## Signing in (optional)
+
+| | Not signed in | Signed in |
 |---|---|---|
 | Where the app goes | A new **unclaimed** app, with a claim link | Straight into your Flinger account |
 | How long it stays | About 1 hour unless you claim it | Under your account's plan |
 | Deploying again | Makes another new app | Updates the app with the same name |
 | Checking status | Not available | Available |
+
+There are three ways to sign in. You only need one, and the first two need no key:
+
+1. **Claim an app.** When you open the claim link, leave **Also sign in the tool that sent it** ticked. The server is then signed in to your account.
+2. **Ask for a sign-in link.** Tell your assistant "sign in to Flinger". It calls `sign_in` and gives you a link; open it, sign in and press **Approve**.
+3. **Use an account key** (below). This is for setups that can't keep a file between runs.
+
+Sign-in is remembered in `~/.flinger/mcp.json` (readable only by you; set `FLINGER_HOME` to move it). To sign out, remove the tool under Flinger → **Settings** → **Connected tools**, or delete that file.
+
+### With an account key
 
 To use a key, make one in [Flinger](https://go.flinger.ai) → **Settings** → **Connected tools**, then give it to the server as `FLINGER_KEY`.
 
@@ -141,7 +158,8 @@ Anyone who has your key can deploy to your account, so keep it out of your code 
 | Tool | What it does |
 |---|---|
 | `deploy` | Uploads a project folder (or a set of files) and returns its address. The app is named after the folder unless you give a name. If Flinger refuses the app, you get the reason and, where known, the file, line and fix. |
-| `status` | Says whether an app is live, building or failed. With no app named, lists your apps. Needs a key. |
+| `status` | Says whether an app is live, building or failed. With no app named, lists your apps. Needs sign-in. |
+| `sign_in` | Gives you a link to connect this server to your Flinger account, or says which account it is signed in to. |
 
 After an **update**, open your app and check that the change is there. Flinger reports whether an app is answering, not which version, and the previous version can stay up while the new one builds or if it fails.
 
@@ -175,7 +193,8 @@ It can't delete apps, buy domains, make payments or claim an app for you. Those 
 
 | Variable | Purpose |
 |---|---|
-| `FLINGER_KEY` | Your account key. Optional. |
+| `FLINGER_KEY` | Your account key. Optional: signing in with a link does the same. |
+| `FLINGER_HOME` | Where sign-in is remembered. Defaults to `~/.flinger`. |
 | `FLINGER_API` | A different API address. Defaults to `https://go.flinger.ai/api`. |
 
 ## For maintainers

@@ -17,11 +17,17 @@ export interface Deps {
   waitSeconds?: number; // how long deploy waits for "live" before handing back
   keyTools?: boolean; // whether set_keys is offered, so replies only name tools that exist
   host?: string; // the AI app's own name, as it introduced itself over MCP
+  hosted?: boolean; // served over HTTP: the key comes with each request, and there is no disk to read or remember
 }
 
+const NO_KEY_HOSTED =
+  "This connector has no Flinger key. The person makes one in Flinger → Settings → Connected tools and adds it to the " +
+  "connector's settings (sent as the Authorization: Bearer header). Nothing was done.";
+
 const NO_KEY =
-  "This needs the account key. In Flinger → Settings → Connected tools make a key, then set it as FLINGER_KEY in this MCP server's config. " +
-  "(Deploying without a key still works, but creates an unclaimed app that is taken down after 1 hour unless the person claims it.)";
+  "This needs the person's Flinger account, and this tool isn't signed in yet. Use sign_in: it returns a link the person " +
+  "opens to connect this tool to their account (no key to copy). Alternatively they can set FLINGER_KEY in this MCP server's config. " +
+  "(Deploying without signing in still works, but creates an unclaimed app that is taken down after 1 hour unless the person claims it.)";
 
 const ok = (text: string): ToolResult => ({ text });
 const fail = (e: unknown): ToolResult => ({
@@ -57,7 +63,7 @@ function onlyOne(hits: App[], wanted: string): App {
 }
 
 async function resolveApp(c: FlingerClient, wanted: string): Promise<App> {
-  if (!c.hasKey) throw new Error(NO_KEY);
+  if (!c.mayHaveAccount) throw new Error(NO_KEY);
   const { hits } = await findApps(c, wanted);
   if (hits.length) return onlyOne(hits, wanted);
   // an app beyond the end of the list can still be asked for by id
@@ -107,6 +113,10 @@ function leftOut(skipped: Skipped[], keyTools?: boolean): string[] {
 
 export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
   try {
+    if (d.hosted) {
+      if (!d.client.hasKey) return { text: NO_KEY_HOSTED, isError: true };
+      if (a.path) return { text: "This connector runs on a server and can't read folders. Pass the app as `files` instead.", isError: true };
+    }
     if (!a.path && !a.files) return { text: "Give either `path` (the project folder) or `files` ({ \"path\": \"text\" }).", isError: true };
     if (a.path && !path.isAbsolute(a.path))
       return { text: `\`path\` must be the full path to the project folder, not "${a.path}".`, isError: true };
@@ -118,7 +128,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
     // Is this an update? Asked BEFORE uploading: afterwards a new app and an old one look the same.
     // If the question can't be answered (undefined), the reply below stays as cautious as for an update.
     const before: App[] | undefined =
-      c.hasKey && name ? await findApps(c, name).then((f) => f.hits, () => undefined) : [];
+      c.mayHaveAccount && name ? await findApps(c, name).then((f) => f.hits, () => undefined) : [];
 
     const res = await c.request<any>("POST", "/v1/fling", {
       body: { files: got.files, name, region: a.region, built_with: builtWith(d.host), ...(c.key ? { flinger_key: c.key } : {}) },
@@ -134,9 +144,9 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       return {
         text:
           `Nothing was deployed. Flinger asked: ${res.reply ?? res.action}\n` +
-          (c.hasKey
+          (c.mayHaveAccount
             ? "Ask the person, then deploy again with the `name` they choose."
-            : "To update an app in their account, the person sets FLINGER_KEY in this MCP server's config. To make a separate app, deploy with a different `name`."),
+            : "To update an app in their account, use sign_in first. To make a separate app, deploy with a different `name`."),
         isError: true,
       };
     }
@@ -169,7 +179,9 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
 
     if (res.claim_url) {
       lines.push(
-        `This is an UNCLAIMED app: it is taken down after about 1 hour unless the person opens ${via(res.claim_url)} to claim it. Tell them this.`,
+        `This is an UNCLAIMED app: it is taken down after about 1 hour unless the person opens ${via(res.claim_url)} to claim it. Tell them this. ` +
+          `Also tell them to leave "Also sign in the tool that sent it" ticked when claiming: this tool is then signed in to their ` +
+          `account, so later deploys update this app at the same address and status works.`,
       );
     }
     if (res.plan_note) lines.push(res.plan_note);
@@ -182,6 +194,8 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
             : `The person adds them in Flinger, under the app's keys${res.claim_url ? " (after claiming it)" : ""}.`),
       );
     lines.push(...leftOut(got.skipped, d.keyTools));
+    const id = res.tenant_id || old?.tenant_id;
+    if (d.hosted && id) lines.push(`App id: ${id} (pass it to status to check this app).`);
     return { text: lines.join("\n"), isError: status.failed || status.state === "ROLLED_BACK" };
   } catch (e) {
     return fail(e);
@@ -215,7 +229,7 @@ async function waitUntilSettled(
         seen = { fqdn: s.fqdn, live: s.live, failed: s.failed, state: s.deploy_state ?? s.state, why: s.why };
       } else if (tenantId) {
         seen = await c.request<any>("GET", `/v1/account/apps/${tenantId}`);
-      } else if (c.hasKey && name) {
+      } else if (c.mayHaveAccount && name) {
         // queued: no app record yet — look it up by name once the worker has made it
         const found = await findApps(c, name);
         seen = found.hits[0] ?? found.build;
@@ -238,7 +252,9 @@ async function waitUntilSettled(
 // ── status ────────────────────────────────────────────────────────────────────────────────────────────────────
 export async function status(d: Deps, a: { app?: string }): Promise<ToolResult> {
   try {
-    if (!d.client.hasKey) return { text: NO_KEY, isError: true };
+    if (d.hosted && !d.client.hasKey) return { text: NO_KEY_HOSTED, isError: true };
+    if (!d.client.mayHaveAccount) return { text: NO_KEY, isError: true };
+    if (d.hosted && !a.app) return { text: "Pass `app` (its name, address or id). To see every app, use list_apps.", isError: true };
     if (!a.app) {
       const r = await d.client.request<AppList>("GET", "/v1/account/apps");
       if (!r.apps?.length) return ok("This account has no apps yet.");
@@ -249,6 +265,18 @@ export async function status(d: Deps, a: { app?: string }): Promise<ToolResult> 
     const app = hits.length ? onlyOne(hits, a.app) : await resolveApp(d.client, a.app);
     // the single-app route also says why a deploy failed
     return ok(summarize(app.failed ? await d.client.request<App>("GET", `/v1/account/apps/${app.tenant_id}`) : app));
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── list_apps (hosted) ────────────────────────────────────────────────────────────────────────────────────────
+export async function listApps(d: Deps): Promise<ToolResult> {
+  try {
+    if (!d.client.hasKey) return { text: NO_KEY_HOSTED, isError: true };
+    const r = await d.client.request<AppList>("GET", "/v1/account/apps");
+    if (!r.apps?.length) return ok("This account has no apps yet.");
+    return ok(r.apps.map((s) => `- ${summarize(s)} (id ${s.tenant_id})`).join("\n"));
   } catch (e) {
     return fail(e);
   }
@@ -297,6 +325,52 @@ export async function ask(d: Deps, a: { app: string; question: string }): Promis
     const app = await resolveApp(d.client, a.app);
     const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/ask`, { query: { q: a.question } });
     return ok(r.answer ?? r.reply ?? "Flinger had no answer for that.");
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── sign_in ───────────────────────────────────────────────────────────────────────────────────────────────────
+interface AgentMe {
+  linked?: boolean;
+  account_hint?: string;
+  plan?: string;
+}
+
+/**
+ * Connect this tool to the person's Flinger account. Flinger gives a link; the person opens it signed in and approves.
+ * The agent key it ties to their account is kept on disk, so this is done once, not every session. Calling it again
+ * after they approve confirms it.
+ */
+export async function signIn(d: Deps, a: { switch_account?: boolean }): Promise<ToolResult> {
+  const c = d.client;
+  try {
+    if (c.hasKey && !a.switch_account)
+      return ok("FLINGER_KEY is set, so this tool already deploys into that key's account. Nothing to sign in.");
+    if (c.agentKey && !a.switch_account) {
+      const me = await c.request<AgentMe>("GET", "/v1/agent/me").catch((e) => {
+        if (e instanceof FlingerError && e.status === 401) return undefined; // key forgotten by Flinger: get a new one
+        throw e;
+      });
+      if (me?.linked)
+        return ok(
+          `Signed in to Flinger as ${me.account_hint ?? "the person's account"}. Deploys go into that account (the same \`name\` ` +
+            "updates that app) and status works. To use a different account, call sign_in with switch_account: true.",
+        );
+    }
+    const res = await c.request<{ url: string; expires_in_s?: number; signed_in_as?: string | null; agent_key?: string }>(
+      "POST",
+      "/v1/agent/link",
+    );
+    if (res.agent_key) c.agentKey = res.agent_key;
+    const mins = Math.round((res.expires_in_s ?? 900) / 60);
+    return ok(
+      `Give the person this link to sign this tool in to their Flinger account: ${via(res.url)}\n` +
+        `They open it, sign in (or make an account) and press Approve. It works once and expires in ${mins} minutes. ` +
+        (res.signed_in_as ? `This tool is currently signed in as ${res.signed_in_as}; approving switches it. ` : "") +
+        "When they say they've approved, call sign_in again to confirm. Until then, deploys make unclaimed apps." +
+        (c.hasKey ? " Note: FLINGER_KEY is also set and takes priority over this sign-in." : ""),
+    );
   } catch (e) {
     return fail(e);
   }

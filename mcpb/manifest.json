@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "flinger",
   "display_name": "Flinger",
-  "version": "0.2.2",
+  "version": "0.2.4",
   "description": "Put a website or web app online from your AI assistant and get its web address.",
   "long_description": "Ask your assistant to publish a project folder. Flinger puts it online and returns the address. Without a key you get a claim link, and the app is removed after about an hour unless you claim it. With your Flinger key, deploying the same name updates the same app.\n\nUploads text, images and fonts, and leaves common secret files on your computer. It is not a full secret scanner, so check your folder before publishing.",
   "author": { "name": "Flinger", "url": "https://flinger.ai" },
