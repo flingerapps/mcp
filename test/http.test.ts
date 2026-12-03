@@ -6,16 +6,23 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { startHttp } from "../src/http.js";
 
 async function serve() {
-  const seen: { url: string; key?: string; body?: any }[] = [];
+  const seen: { url: string; key?: string; agent?: string; body?: any }[] = [];
   const logs: string[] = [];
   const fetchImpl = (async (u: URL, init: RequestInit) => {
     const h = init.headers as Record<string, string>;
-    seen.push({ url: String(u), key: h["x-flinger-key"], body: init.body ? JSON.parse(String(init.body)) : undefined });
+    seen.push({ url: String(u), key: h["x-flinger-key"], agent: h["x-flinger-agent"], body: init.body ? JSON.parse(String(init.body)) : undefined });
+    if (String(u).endsWith("/v1/agent/me")) {
+      const agent = h["x-flinger-agent"];
+      if (agent === "revoked.x") return new Response(JSON.stringify({ linked: false, plan: "anonymous" }));
+      if (agent !== "a1.ok") return new Response(JSON.stringify({ detail: "Unknown agent key." }), { status: 401 });
+      return new Response(JSON.stringify({ linked: true, account_hint: "an**@**ow", plan: "free", label: "Free",
+        limits: { apps: 3, static_apps: null }, used: { total: 1 } }));
+    }
     if (String(u).includes("/v1/account/apps"))
       return new Response(JSON.stringify({ apps: [{ tenant_id: "t1", name: "cafe", fqdn: "cafe.flinger.app", live: true }] }));
     return new Response(JSON.stringify({ ok: true, tenant_id: "t1", fqdn: "cafe.flinger.app" }));
   }) as unknown as typeof fetch;
-  const server = await startHttp(0, { host: "127.0.0.1", apiBase: "https://x.test/api", fetchImpl, waitSeconds: 0, log: (l) => logs.push(l) });
+  const server = await startHttp(0, { host: "127.0.0.1", apiBase: "https://x.test/api", publicUrl: "https://mcp.test", fetchImpl, waitSeconds: 0, log: (l) => logs.push(l) });
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/mcp`;
   const connect = async (headers: Record<string, string> = {}) => {
     const c = new Client({ name: "muse", version: "1.0.0" });
@@ -25,29 +32,74 @@ async function serve() {
   return { server, url, seen, logs, connect };
 }
 
-test("tools are listed without a key, each one marked read-only or write", async () => {
+test("tools are listed when signed in, each one marked read-only or write", async () => {
   const s = await serve();
   try {
-    const c = await s.connect();
+    const c = await s.connect({ authorization: "Bearer fla_a1.ok" });
     const { tools, nextCursor } = await c.listTools();
     assert.equal(nextCursor, undefined);
-    assert.deepEqual(tools.map((t) => t.name), ["deploy", "status", "list_apps"]);
+    assert.deepEqual(tools.map((t) => t.name), ["deploy", "status", "list_apps", "account"]);
     for (const t of tools) assert.equal(t.inputSchema.type, "object", t.name);
-    assert.deepEqual(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name), ["status", "list_apps"]);
+    assert.deepEqual(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name), ["status", "list_apps", "account"]);
     await c.close();
   } finally {
     s.server.close();
   }
 });
 
-test("a call without a key fails as a tool error and reaches nothing", async () => {
+const rpc = (headers: Record<string, string> = {}) => ({
+  method: "POST",
+  headers: { "content-type": "application/json", accept: "application/json, text/event-stream", ...headers },
+  body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+});
+
+test("without a credential the answer is a 401 that leads to the sign-in", async () => {
   const s = await serve();
   try {
-    const c = await s.connect();
-    const r: any = await c.callTool({ name: "list_apps", arguments: {} });
-    assert.equal(r.isError, true);
-    assert.match(r.content[0].text, /no Flinger key/);
+    const r = await fetch(s.url, rpc());
+    assert.equal(r.status, 401);
+    const challenge = r.headers.get("www-authenticate") ?? "";
+    assert.match(challenge, /^Bearer resource_metadata="https:\/\/mcp\.test\/\.well-known\/oauth-protected-resource"/);
+    const prm = await (await fetch(s.url.replace("/mcp", "/.well-known/oauth-protected-resource"))).json();
+    assert.equal(prm.resource, "https://mcp.test/mcp");
+    assert.deepEqual(prm.authorization_servers, ["https://mcp.test"]);
+    const as = await (await fetch(s.url.replace("/mcp", "/.well-known/oauth-authorization-server"))).json();
+    assert.equal(as.issuer, "https://mcp.test");
+    assert.equal(as.authorization_endpoint, "https://x.test/api/oauth/authorize");
+    assert.equal(as.token_endpoint, "https://x.test/api/oauth/token");
+    assert.equal(as.registration_endpoint, "https://x.test/api/oauth/register");
+    assert.deepEqual(as.code_challenge_methods_supported, ["S256"]);
     assert.equal(s.seen.length, 0);
+  } finally {
+    s.server.close();
+  }
+});
+
+test("a revoked or unknown sign-in is a 401 with invalid_token, so the client signs in again", async () => {
+  const s = await serve();
+  try {
+    for (const tok of ["fla_revoked.x", "fla_nope.y"]) {
+      const r = await fetch(s.url, rpc({ authorization: `Bearer ${tok}` }));
+      assert.equal(r.status, 401, tok);
+      assert.match(r.headers.get("www-authenticate") ?? "", /error="invalid_token"/);
+    }
+  } finally {
+    s.server.close();
+  }
+});
+
+test("a signed-in connector reads the account as a tool, never as the account key", async () => {
+  const s = await serve();
+  try {
+    const c = await s.connect({ authorization: "Bearer fla_a1.ok" });
+    const r: any = await c.callTool({ name: "account", arguments: {} });
+    assert.equal(r.isError, undefined);
+    assert.match(r.content[0].text, /an\*\*@\*\*ow[\s\S]*Plan: Free[\s\S]*apps: 3, static apps: no limit/);
+    const apps: any = await c.callTool({ name: "list_apps", arguments: {} });
+    assert.match(apps.content[0].text, /id t1/);
+    const call = s.seen.find((x) => x.url.includes("/v1/account/apps"))!;
+    assert.deepEqual([call.agent, call.key], ["a1.ok", undefined]);
+    assert.ok(!s.logs.join("\n").includes("a1.ok"));
   } finally {
     s.server.close();
   }
@@ -90,7 +142,7 @@ for (const version of ["2025-11-25", "2025-06-18", "2025-03-26"])
     try {
       const res = await fetch(s.url, {
         method: "POST",
-        headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+        headers: { "content-type": "application/json", accept: "application/json, text/event-stream", authorization: "Bearer fk_1" },
         body: JSON.stringify({
           jsonrpc: "2.0", id: 1, method: "initialize",
           params: { protocolVersion: version, capabilities: {}, clientInfo: { name: "muse", version: "1" } },
@@ -108,10 +160,31 @@ for (const version of ["2025-11-25", "2025-06-18", "2025-03-26"])
 test("bad bodies, other methods and other paths are refused plainly", async () => {
   const s = await serve();
   try {
-    assert.equal((await fetch(s.url, { method: "POST", body: "{nope" })).status, 400);
+    const auth = { authorization: "Bearer fk_1" };
+    assert.equal((await fetch(s.url, { method: "POST", headers: auth, body: "{nope" })).status, 400);
     assert.equal((await fetch(s.url, { method: "GET" })).status, 405);
     assert.equal((await fetch(s.url.replace("/mcp", "/other"))).status, 404);
     assert.equal((await fetch(s.url.replace("/mcp", "/healthz"))).status, 200);
+    const rpc = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" });
+    assert.equal((await fetch(s.url, { method: "POST", headers: { origin: "https://evil.example" }, body: rpc })).status, 403);
+    // a body without a credential isn't read at all
+    const big = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { pad: "x".repeat(2_000_000) } });
+    assert.equal((await fetch(s.url, { method: "POST", body: big })).status, 401);
+    assert.equal(s.seen.length, 0);
+  } finally {
+    s.server.close();
+  }
+});
+
+test("the bare address explains the whole setup, so only the address needs giving", async () => {
+  const s = await serve();
+  try {
+    const r = await fetch(s.url.replace("/mcp", "/"));
+    assert.equal(r.status, 200);
+    const page = await r.text();
+    for (const want of ["https://mcp.test/mcp", "https://x.test/api/oauth/authorize", "https://x.test/api/oauth/token",
+      "https://x.test/api/oauth/register", "deploy (write)", "account (read-only)"])
+      assert.ok(page.includes(want), want);
   } finally {
     s.server.close();
   }

@@ -113,8 +113,11 @@ ChatGPT, Le Chat and other browser chats can't start a server on your computer. 
 
 `flinger-mcp --http` serves MCP over Streamable HTTP at `POST /mcp` (port `$PORT`, default 8080), for platforms that connect to a URL instead of starting a local server. It is stateless and answers in JSON. Run it behind HTTPS on port 443 (the `Dockerfile` builds it).
 
-- **Auth:** your Flinger account key in a header, `Authorization: Bearer <key>` or `X-Flinger-Key: <key>`. Tools are listed without a key; every call needs one. Keys are never logged or stored.
-- **Tools:** `deploy` (write: `files`, optional `name` and `region`; returns the address and app id), `status` (read-only: one app), `list_apps` (read-only: every app with its id). The app is sent as `files`, since a remote server can't read your folders.
+- **Sign in with Flinger (OAuth 2.1):** clients find it on their own from the `401` and `/.well-known/oauth-protected-resource`. Authorization code with PKCE (S256), dynamic client registration, public clients. The person approves on Flinger's usual "sign this tool in" page; the connection then appears under Settings → Connected tools, where Revoke ends it at once.
+- **Or an account key**, for clients without OAuth: `Authorization: Bearer <key>` or `X-Flinger-Key: <key>`, from Settings → Connected tools.
+- Every request needs one or the other. Credentials are never logged or stored.
+- **Tools:** `deploy` (write: `files`, optional `name` and `region`; returns the address and app id), `status` (read-only: one app), `list_apps` (read-only: every app with its id), `account` (read-only: plan, limits and usage). The app is sent as `files`, since a remote server can't read your folders.
+- **Settings:** `PORT`, `PUBLIC_URL` (default `https://mcp.flinger.ai`), `FLINGER_API` (default production).
 
 ## Signing in (optional)
 

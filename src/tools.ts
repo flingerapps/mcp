@@ -21,8 +21,8 @@ export interface Deps {
 }
 
 const NO_KEY_HOSTED =
-  "This connector has no Flinger key. The person makes one in Flinger → Settings → Connected tools and adds it to the " +
-  "connector's settings (sent as the Authorization: Bearer header). Nothing was done.";
+  "This connector isn't signed in to Flinger. The person connects it again (sign in with Flinger), or adds an account key " +
+  "from Flinger → Settings → Connected tools. Nothing was done.";
 
 const NO_KEY =
   "This needs the person's Flinger account, and this tool isn't signed in yet. Use sign_in: it returns a link the person " +
@@ -114,7 +114,7 @@ function leftOut(skipped: Skipped[], keyTools?: boolean): string[] {
 export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
   try {
     if (d.hosted) {
-      if (!d.client.hasKey) return { text: NO_KEY_HOSTED, isError: true };
+      if (!d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
       if (a.path) return { text: "This connector runs on a server and can't read folders. Pass the app as `files` instead.", isError: true };
     }
     if (!a.path && !a.files) return { text: "Give either `path` (the project folder) or `files` ({ \"path\": \"text\" }).", isError: true };
@@ -252,7 +252,7 @@ async function waitUntilSettled(
 // ── status ────────────────────────────────────────────────────────────────────────────────────────────────────
 export async function status(d: Deps, a: { app?: string }): Promise<ToolResult> {
   try {
-    if (d.hosted && !d.client.hasKey) return { text: NO_KEY_HOSTED, isError: true };
+    if (d.hosted && !d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
     if (!d.client.mayHaveAccount) return { text: NO_KEY, isError: true };
     if (d.hosted && !a.app) return { text: "Pass `app` (its name, address or id). To see every app, use list_apps.", isError: true };
     if (!a.app) {
@@ -273,10 +273,48 @@ export async function status(d: Deps, a: { app?: string }): Promise<ToolResult> 
 // ── list_apps (hosted) ────────────────────────────────────────────────────────────────────────────────────────
 export async function listApps(d: Deps): Promise<ToolResult> {
   try {
-    if (!d.client.hasKey) return { text: NO_KEY_HOSTED, isError: true };
+    if (!d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
     const r = await d.client.request<AppList>("GET", "/v1/account/apps");
     if (!r.apps?.length) return ok("This account has no apps yet.");
     return ok(r.apps.map((s) => `- ${summarize(s)} (id ${s.tenant_id})`).join("\n"));
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── account (hosted) ──────────────────────────────────────────────────────────────────────────────────────────
+interface Entitlements extends AgentMe {
+  label?: string;
+  limits?: Record<string, number | null>;
+  used?: Record<string, number>;
+}
+
+const counts = (o?: Record<string, number | null>) =>
+  Object.entries(o ?? {})
+    .map(([k, v]) => `${k.replace(/_/g, " ")}: ${v === null ? "no limit" : v}`)
+    .join(", ");
+
+export async function account(d: Deps): Promise<ToolResult> {
+  try {
+    const c = d.client;
+    if (!c.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
+    if (c.hasKey)
+      return ok(
+        "This connector uses an account key, which can deploy and read apps but not the plan. To see the plan here, " +
+          "connect with \"Sign in with Flinger\" instead. The plan is also shown in Flinger → Settings.",
+      );
+    const me = await c.request<Entitlements>("GET", "/v1/agent/me");
+    if (!me.linked) return { text: NO_KEY_HOSTED, isError: true };
+    return ok(
+      [
+        `Signed in to Flinger as ${me.account_hint ?? "the person's account"}.`,
+        `Plan: ${me.label ?? me.plan ?? "unknown"}.`,
+        me.limits ? `Allows: ${counts(me.limits)}.` : "",
+        me.used ? `In use: ${counts(me.used)}.` : "",
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    );
   } catch (e) {
     return fail(e);
   }

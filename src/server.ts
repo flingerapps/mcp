@@ -22,7 +22,7 @@ const READS = { readOnlyHint: true, openWorldHint: true };
 const CHANGES = { readOnlyHint: false, destructiveHint: true, openWorldHint: true }; // can replace what is live
 
 const HOSTED_INSTRUCTIONS =
-  "Flinger puts websites and web apps online. Every tool acts on the Flinger account whose key this connector sends. " +
+  "Flinger puts websites and web apps online. Every tool acts on the Flinger account this connector is signed in to. " +
   "Use `deploy` only when the person asks to publish, host or update a site: it makes the app reachable by anyone " +
   "with the address. Always give them the address. After an update, don't say the change is live until the app has " +
   "been opened and checked. If Flinger refuses a deploy or asks a question, fix the cause or ask the person; don't just retry.";
@@ -71,6 +71,17 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
       annotations: READS,
     },
     async () => run(await tools.listApps(deps)),
+  );
+
+  server.registerTool(
+    "account",
+    {
+      title: "Flinger account",
+      description: "READ-ONLY. Which Flinger account this is, its plan, what the plan allows and how much is used. Check before deploying a new app.",
+      inputSchema: {},
+      annotations: READS,
+    },
+    async () => run(await tools.account(deps)),
   );
 
   return server;
