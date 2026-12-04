@@ -107,7 +107,9 @@ Use it if it can start a local (stdio) server: the command is `npx` and the argu
 
 ### Chats in a browser
 
-ChatGPT, Le Chat and other browser chats can't start a server on your computer. Copy **flinger.md** from [fling.md/install](https://fling.md/install) and paste it into the chat.
+**Claude in the browser:** add Flinger as a connector. In Settings → Connectors, choose **Add custom connector**, paste `https://mcp.flinger.ai/mcp` and sign in to Flinger once. Any other app that adds an MCP server by its address works the same way; [mcp.flinger.ai](https://mcp.flinger.ai) lists everything a connector form asks for.
+
+In a browser chat that can't add a connector, copy **flinger.md** from [fling.md/install](https://fling.md/install) and paste it into the chat.
 
 ### As a remote connector (HTTP)
 
@@ -118,6 +120,7 @@ ChatGPT, Le Chat and other browser chats can't start a server on your computer. 
 - Every request needs one or the other. Credentials are never logged or stored.
 - **Tools:** `deploy` (write: `files`, optional `name` and `region`; returns the address and app id), `status` (read-only: one app), `list_apps` (read-only: every app with its id), `account` (read-only: plan, limits and usage). The app is sent as `files`, since a remote server can't read your folders.
 - **Settings:** `PORT`, `PUBLIC_URL` (default `https://mcp.flinger.ai`), `FLINGER_API` (default production).
+- **Pages for people and crawlers:** `GET /` is the setup in Markdown (everything a connector form asks for), plus `/llms.txt`, `/robots.txt` and `/sitemap.xml`.
 
 ## Signing in (optional)
 

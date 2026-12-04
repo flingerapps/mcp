@@ -167,6 +167,8 @@ test("bad bodies, other methods and other paths are refused plainly", async () =
     assert.equal((await fetch(s.url.replace("/mcp", "/healthz"))).status, 200);
     const rpc = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" });
     assert.equal((await fetch(s.url, { method: "POST", headers: { origin: "https://evil.example" }, body: rpc })).status, 403);
+    // Claude's own origin passes the origin check (and then needs a credential like any request)
+    assert.equal((await fetch(s.url, { method: "POST", headers: { origin: "https://claude.ai" }, body: rpc })).status, 401);
     // a body without a credential isn't read at all
     const big = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { pad: "x".repeat(2_000_000) } });
     assert.equal((await fetch(s.url, { method: "POST", body: big })).status, 401);
@@ -185,6 +187,35 @@ test("the bare address explains the whole setup, so only the address needs givin
     for (const want of ["https://mcp.test/mcp", "https://x.test/api/oauth/authorize", "https://x.test/api/oauth/token",
       "https://x.test/api/oauth/register", "deploy (write)", "account (read-only)", "Title: Flinger"])
       assert.ok(page.includes(want), want);
+  } finally {
+    s.server.close();
+  }
+});
+
+test("llms.txt, robots.txt and sitemap.xml describe this host and point back to flinger.ai", async () => {
+  const s = await serve();
+  try {
+    const get = (p: string) => fetch(s.url.replace("/mcp", p));
+    const llms = await get("/llms.txt");
+    assert.equal(llms.status, 200);
+    assert.match(llms.headers.get("content-type") ?? "", /text\/markdown/);
+    const body = await llms.text();
+    assert.match(body, /^# Flinger MCP server\n\n> /);
+    for (const want of ["https://mcp.test/mcp", "](https://mcp.test/)", "https://flinger.ai/mcp/", "github.com/flingerapps/mcp",
+      "list_apps (read-only)", "can't delete apps", "https://flinger.ai/terms/", "https://flinger.ai/policy/"])
+      assert.ok(body.includes(want), want);
+
+    const robots = await (await get("/robots.txt")).text();
+    assert.match(robots, /^User-agent: \*\nAllow: \/\nDisallow: \/mcp\n/);
+    assert.ok(robots.includes("Sitemap: https://mcp.test/sitemap.xml"));
+
+    const map = await (await get("/sitemap.xml")).text();
+    assert.ok(map.includes("<loc>https://mcp.test/</loc>") && map.includes("<loc>https://mcp.test/llms.txt</loc>"));
+
+    const head = await fetch(s.url.replace("/mcp", "/llms.txt"), { method: "HEAD" });
+    assert.equal(head.status, 200);
+    assert.equal((await head.text()).length, 0);
+    assert.equal(s.seen.length, 0); // nothing here calls Flinger
   } finally {
     s.server.close();
   }

@@ -55,7 +55,7 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
     {
       title: "App status",
       description:
-        "READ-ONLY. Is one app up? Returns live / building / failed (and why) and its address. Use after deploy to check an update.",
+        "READ-ONLY. Is one app up? Returns live / building / failed (and why) and its address, e.g. to confirm an update has come up.",
       inputSchema: { app: z.string().describe("App name, address or id (from deploy or list_apps)") },
       annotations: READS,
     },
@@ -77,7 +77,7 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
     "account",
     {
       title: "Flinger account",
-      description: "READ-ONLY. Which Flinger account this is, its plan, what the plan allows and how much is used. Check before deploying a new app.",
+      description: "READ-ONLY. Which Flinger account this is, its plan, what the plan allows and how much is used, including whether there is room for another app.",
       inputSchema: {},
       annotations: READS,
     },

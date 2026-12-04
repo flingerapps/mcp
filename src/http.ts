@@ -17,6 +17,7 @@ import { createServer } from "./server.js";
 export const MAX_BODY_BYTES = 45_000_000;
 export const OAUTH_PREFIX = "fla_";
 const SCOPES = ["apps:deploy", "account:read"];
+const TRUSTED_ORIGINS = new Set(["https://claude.ai", "https://claude.com", "https://www.claude.com"]);
 
 export interface HttpOptions {
   apiBase?: string; // the Flinger API, which is also where sign-in happens (/oauth/*)
@@ -112,14 +113,74 @@ export function setupPage(opts: HttpOptions): string {
     "",
     "## Tools",
     "",
-    "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region. Returns the address and app id.",
-    "- status (read-only): is one app live, building or failed. Input: app (name, address or id).",
-    "- list_apps (read-only): every app in the account, with ids.",
-    "- account (read-only): the account's plan, limits and usage.",
+    ...TOOL_LINES,
     "",
     "To check an uncertain deploy, call status with the app id it returned. Deleting apps is not possible through this connector.",
     "",
   ].join("\n");
+}
+
+// one list for the setup page and llms.txt, so the two never disagree about what the connector can do
+const TOOL_LINES = [
+  "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region. Returns the address and app id.",
+  "- status (read-only): is one app live, building or failed. Input: app (name, address or id).",
+  "- list_apps (read-only): every app in the account, with ids.",
+  "- account (read-only): the account's plan, limits and usage.",
+];
+
+/**
+ * llms.txt (llmstxt.org) for this host: what an assistant or a crawler handed "mcp.flinger.ai" needs to describe and
+ * connect the server, with its limits stated, and links back to flinger.ai, the source and the registry entry.
+ */
+export function llmsTxt(opts: HttpOptions): string {
+  const { resource: r } = metadata(opts);
+  const origin = r.authorization_servers[0];
+  return [
+    "# Flinger MCP server",
+    "",
+    `> Flinger's remote MCP server at ${r.resource} lets an AI assistant put the websites and web apps it builds online, ` +
+      "in the person's own Flinger account, and hand back the live address.",
+    "",
+    "Add it as a custom connector (Streamable HTTP) in any AI app that connects to an MCP server by URL. The person signs in " +
+      "to Flinger once (OAuth with PKCE and dynamic client registration, so there is nothing to copy) and can revoke access " +
+      "any time in Flinger → Settings → Connected tools. Clients without OAuth can send a Flinger account key as " +
+      "`Authorization: Bearer <key>`. For AI apps that start local servers instead, the same server is on npm: " +
+      "`npx -y flinger-mcp@latest`.",
+    "",
+    "## Tools",
+    "",
+    ...TOOL_LINES,
+    "",
+    "The app is sent as files in the call, since a remote server can't read the person's folders. It can't delete apps, " +
+      "buy domains, make payments or claim an app for anyone: those stay with the person.",
+    "",
+    "## Connect",
+    "",
+    `- [Connector setup](${origin}/): the endpoint, sign-in addresses, scopes and listing text, for filling in a connector form.`,
+    "- [MCP server guide](https://flinger.ai/mcp/): setup for each AI app, signing in, and what gets uploaded.",
+    "- [Source on GitHub](https://github.com/flingerapps/mcp): MIT licensed.",
+    "- [npm package](https://www.npmjs.com/package/flinger-mcp): flinger-mcp, for local (stdio) use.",
+    "- [MCP Registry entry](https://registry.modelcontextprotocol.io/v0/servers?search=ai.flinger/mcp): ai.flinger/mcp.",
+    "",
+    "## Optional",
+    "",
+    "- [Flinger](https://flinger.ai/llms.txt): what Flinger is, what runs on it and what doesn't, and pricing.",
+    "- [Terms of service](https://flinger.ai/terms/)",
+    "- [Privacy policy](https://flinger.ai/policy/)",
+    "",
+  ].join("\n");
+}
+
+/** robots.txt: the setup page and llms.txt are for reading and indexing; /mcp is an endpoint, not a page. */
+export function robotsTxt(opts: HttpOptions): string {
+  const origin = metadata(opts).resource.authorization_servers[0];
+  return ["User-agent: *", "Allow: /", "Disallow: /mcp", "", `Sitemap: ${origin}/sitemap.xml`, ""].join("\n");
+}
+
+export function sitemapXml(opts: HttpOptions): string {
+  const origin = metadata(opts).resource.authorization_servers[0];
+  const urls = [`${origin}/`, `${origin}/llms.txt`].map((u) => `  <url><loc>${u}</loc></url>`).join("\n");
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
 }
 
 export function createHandler(opts: HttpOptions = {}) {
@@ -139,6 +200,17 @@ export function createHandler(opts: HttpOptions = {}) {
       res.writeHead(200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=300" });
       return void res.end(setupPage(opts));
     }
+    // for search engines and AI assistants (GET or HEAD; Node leaves the body off a HEAD answer)
+    const text: Record<string, [string, (o: HttpOptions) => string]> = {
+      "/llms.txt": ["text/markdown; charset=utf-8", llmsTxt],
+      "/robots.txt": ["text/plain; charset=utf-8", robotsTxt],
+      "/sitemap.xml": ["application/xml; charset=utf-8", sitemapXml],
+    };
+    if ((req.method === "GET" || req.method === "HEAD") && text[path]) {
+      const [type, make] = text[path];
+      res.writeHead(200, { "content-type": type, "cache-control": "public, max-age=3600" });
+      return void res.end(make(opts));
+    }
     // public, so browser-based clients may read them too
     const pub = { "access-control-allow-origin": "*", "cache-control": "public, max-age=300" };
     if (req.method === "GET" && /^\/\.well-known\/oauth-protected-resource(\/mcp)?$/.test(path)) return json(res, 200, meta.resource, pub);
@@ -146,8 +218,11 @@ export function createHandler(opts: HttpOptions = {}) {
     if (path !== "/mcp") return json(res, 404, { error: "Not found. The MCP endpoint is /mcp." });
     // stateless: no server-sent stream to open and no session to end
     if (req.method !== "POST") return json(res, 405, rpcError(-32000, "Method not allowed. Use POST."), { allow: "POST" });
-    // a connector calls from its own servers; a browser page would send an Origin (MCP spec: validate it)
-    if (req.headers.origin) return json(res, 403, rpcError(-32000, "Browser requests are not accepted."));
+    // a connector calls from its own servers; a browser page would send an Origin (MCP spec: validate it).
+    // Claude's own origins are let through, so a proxy that forwards one doesn't break the connector.
+    const origin = req.headers.origin;
+    if (origin && !TRUSTED_ORIGINS.has(origin.replace(/\/+$/, "")))
+      return json(res, 403, rpcError(-32000, "Browser requests are not accepted."));
 
     const credential = keyFrom(req);
     if (!credential) return unauthorized(res, "Sign in to Flinger to use this connector.");
