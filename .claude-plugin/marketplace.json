@@ -1,0 +1,12 @@
+{
+  "name": "flinger",
+  "description": "Flinger's plugins: put the sites and web apps you build with Claude online.",
+  "owner": { "name": "Flinger", "email": "support@flinger.ai" },
+  "plugins": [
+    {
+      "name": "flinger",
+      "source": "./plugins/claude",
+      "description": "Plan, build and put sites and web apps online with Flinger, update them in place, and get them found."
+    }
+  ]
+}

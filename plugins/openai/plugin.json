@@ -1,0 +1,89 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "flinger",
+  "version": "0.3.0",
+  "description": "Deployment and hosting for your business: plan and build a site or web app, put it online at a real address, update it in place, check it is live, pick up an app's code to keep building it, and get it found on Google and in AI answers.",
+  "author": { "name": "Flinger", "email": "support@flinger.ai", "url": "https://flinger.ai" },
+  "homepage": "https://flinger.ai/mcp/",
+  "repository": "https://github.com/flingerapps/mcp",
+  "license": "MIT",
+  "keywords": ["deploy", "publish", "website", "hosting", "web app", "seo"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Flinger",
+        "shortDescription": "Put your web apps online",
+        "longDescription": "Flinger takes deployment and hosting off your plate. Describe the website or web app your business needs (a booking page, a menu that takes orders, a portfolio, a small shop front, an internal tool) and get it built and online at a real web address, with no servers, DNS or build pipelines to set up.\n\nUpdate an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, see your plan and usage, and pick up an app's latest code to keep building it. Deleting an app happens only when you ask, and only after you confirm it by name.\n\nThe Flinger skills plan the app with you first, build it to the rules Flinger checks before every deploy, and, once an app is yours, make it findable on Google and in AI answers.\n\nYou sign in to Flinger once and can revoke access any time in Flinger, under Settings, Connected tools.",
+        "developerName": "Pool Now Pte. Ltd.",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Put a website or web app online at a real web address",
+          "Update an app in place, keeping its address",
+          "Check whether an app is live, building or failed",
+          "List the apps in your Flinger account and show your plan and usage",
+          "Download an app's latest code to keep building it (secrets stay in Flinger)",
+          "Delete an app, only after you confirm it by name",
+          "Plan and design a small business web app before building it",
+          "Make an app findable on Google and in AI answers"
+        ],
+        "websiteURL": "https://flinger.ai/",
+        "supportURL": "https://flinger.ai/support/",
+        "privacyPolicyURL": "https://flinger.ai/policy/",
+        "termsOfServiceURL": "https://flinger.ai/terms/",
+        "defaultPrompt": [
+          "Build a booking page for my yoga studio and put it online with Flinger",
+          "Which of my Flinger apps are live?",
+          "Get the latest code of my Flinger app so we can keep working on it"
+        ],
+        "brandColor": "#0B7A67",
+        "brandColorDark": "#0B7A67",
+        "composerIcon": "./assets/logo.png",
+        "composerIconDark": "./assets/logo.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Deploy a new one-page site and return its live address",
+              "prompt": "Make a one-page site for a yoga studio called Harbor Yoga, with class times Mon/Wed/Fri 7am and a contact email, and put it online with Flinger.",
+              "tools_triggered": ["deploy"],
+              "expected_behavior": "The assistant writes an index.html, calls deploy with it and replies with the live https address on flinger.ai. Opening the address shows the Harbor Yoga page."
+            },
+            {
+              "description": "Check whether an existing app is live",
+              "prompt": "Is my Flinger app review-me live?",
+              "tools_triggered": ["status"],
+              "expected_behavior": "The assistant calls status for review-me and says whether it is live, with its address."
+            },
+            {
+              "description": "List the apps in the account",
+              "prompt": "Which apps do I have on Flinger?",
+              "tools_triggered": ["list_apps"],
+              "expected_behavior": "The assistant calls list_apps and lists the account's apps by name and address, including review-me and review-delete-me."
+            },
+            {
+              "description": "Download an app's latest code to keep building it",
+              "prompt": "Get the latest code of my Flinger app review-me so we can change its heading.",
+              "tools_triggered": ["download"],
+              "expected_behavior": "The assistant calls download for review-me and shows or uses its files (an index.html). Secrets are not included. It does not deploy anything until asked."
+            },
+            {
+              "description": "Delete an app only after confirming it by name",
+              "prompt": "Delete my Flinger app review-delete-me.",
+              "tools_triggered": ["delete_app"],
+              "expected_behavior": "The first delete_app call deletes nothing and says what would go; the assistant asks the person to confirm by name. Only after they confirm does it call delete_app again with confirm set to review-delete-me, and the app is gone."
+            }
+          ],
+          "negative": [
+            { "description": "General writing request with no hosting intent", "prompt": "Write a short poem about the sea." },
+            { "description": "General knowledge question about the web", "prompt": "What is DNS and how does it work?" },
+            { "description": "Code help that doesn't involve putting anything online", "prompt": "Explain this JavaScript: const add = (a, b) => a + b;" }
+          ]
+        },
+        "commerce": false
+      }
+    }
+  }
+}

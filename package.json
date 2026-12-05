@@ -24,7 +24,8 @@
     "start": "node dist/src/index.js",
     "mcpb": "node scripts/build-mcpb.mjs",
     "prepublishOnly": "npm test",
-    "start:http": "node dist/src/index.js --http"
+    "start:http": "node dist/src/index.js --http",
+    "zip:openai": "bash scripts/zip-openai-plugin.sh"
   },
   "keywords": [
     "mcp",

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "flinger": {
+      "type": "streamable-http",
+      "url": "https://mcp.flinger.ai/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
+    }
+  }
+}

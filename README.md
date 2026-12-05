@@ -49,6 +49,18 @@ All setups except the Claude Desktop extension need [Node.js](https://nodejs.org
 
 **Or edit the config:** Settings → Developer → Edit Config, add the [standard entry](#the-standard-entry), then quit and reopen Claude.
 
+### Claude plugin (connector + skills)
+
+The Flinger plugin adds the hosted connector and Flinger's skills (planning and building an app to Flinger's rules, then
+getting it found on Google) to Claude Code, Cowork and the Claude app:
+
+```
+/plugin marketplace add flingerapps/mcp
+/plugin install flinger@flinger
+```
+
+Then sign in to Flinger from `/mcp`. In the Claude app: Customize → Plugins → Add marketplace → `flingerapps/mcp`.
+
 ### Command line tools
 
 | Tool | Run |
@@ -217,12 +229,20 @@ It deletes an app only when you ask and confirm it by name, and never with an ac
 | What | Where |
 |---|---|
 | Claude Desktop extension | `npm run mcpb` builds `build/flinger.mcpb` from [mcpb/manifest.json](mcpb/manifest.json) |
-| Claude plugin | [plugins/claude](plugins/claude) |
+| Claude plugin (hosted connector + skills) | [plugins/claude](plugins/claude), listed by [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) |
+| OpenAI plugin (ChatGPT and Codex directory) | [plugins/openai](plugins/openai) |
 | Cursor plugin | [plugins/cursor](plugins/cursor) |
 | Install notes for AI agents | [llms-install.md](llms-install.md) |
 | Registry entry | [server.json](server.json) |
 
-A release changes the version in all of these; `npm test` fails if they disagree. Publish the npm package before the plugins, which start that exact version.
+A release changes the version in the extension, the Cursor plugin and the registry entry; `npm test` fails if they disagree. Publish the npm package before the Cursor plugin, which starts that exact version.
+
+The Claude and OpenAI plugins connect to the hosted server and carry their own version (the same for both). Their `skills/`
+folders are generated: run `python3 scripts/build_plugins.py` in the Flinger repo, then bump that version. Check with
+`claude plugin validate ./plugins/claude --strict` and `claude plugin validate .`.
+
+The hosted server reads `OPENAI_APPS_CHALLENGE` (OpenAI's domain-verification token, served at
+`/.well-known/openai-apps-challenge`) and `PUBLIC_DISCOVERY_AGENTS`.
 
 ## Privacy and security
 

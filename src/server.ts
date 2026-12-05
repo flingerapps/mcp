@@ -18,7 +18,7 @@ const LIMITS =
 const run = (r: tools.ToolResult) => ({ content: [{ type: "text" as const, text: r.text }], isError: r.isError });
 
 // Hints hosts use to decide what to ask the person about. Every tool talks to Flinger over the network.
-const READS = { readOnlyHint: true, openWorldHint: true };
+const READS = { readOnlyHint: true, destructiveHint: false, openWorldHint: true };
 const CHANGES = { readOnlyHint: false, destructiveHint: true, openWorldHint: true }; // can replace what is live
 
 const DELETE_DESC =

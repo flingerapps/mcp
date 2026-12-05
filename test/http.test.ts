@@ -5,7 +5,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { startHttp } from "../src/http.js";
 
-async function serve(extra: { publicDiscoveryAgents?: string[] } = {}) {
+async function serve(extra: { publicDiscoveryAgents?: string[]; openaiChallenge?: string } = {}) {
   const seen: { url: string; key?: string; agent?: string; body?: any }[] = [];
   const logs: string[] = [];
   const fetchImpl = (async (u: URL, init: RequestInit) => {
@@ -170,6 +170,7 @@ test("bad bodies, other methods and other paths are refused plainly", async () =
     assert.equal((await fetch(s.url, { method: "POST", headers: { origin: "https://evil.example" }, body: rpc })).status, 403);
     // Claude's own origin passes the origin check (and then needs a credential like any request)
     assert.equal((await fetch(s.url, { method: "POST", headers: { origin: "https://claude.ai" }, body: rpc })).status, 401);
+    assert.equal((await fetch(s.url, { method: "POST", headers: { origin: "https://chatgpt.com" }, body: rpc })).status, 401);
     // a body without a credential isn't read at all
     const big = JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { pad: "x".repeat(2_000_000) } });
     assert.equal((await fetch(s.url, { method: "POST", body: big })).status, 401);
@@ -273,6 +274,52 @@ test("a listed indexer can initialize and list tools without signing in, but nev
     assert.equal(app.status, 401);
     assert.match(app.headers.get("www-authenticate") ?? "", /resource_metadata=/);
     assert.equal(s.seen.length, 0); // nothing reached Flinger
+  } finally {
+    s.server.close();
+  }
+});
+
+test("OpenAI's domain check: the challenge token when one is set, a 404 when not", async () => {
+  const off = await serve();
+  try {
+    assert.equal((await fetch(off.url.replace("/mcp", "/.well-known/openai-apps-challenge"))).status, 404);
+  } finally {
+    off.server.close();
+  }
+  const on = await serve({ openaiChallenge: " tok-123\n" });
+  try {
+    const r = await fetch(on.url.replace("/mcp", "/.well-known/openai-apps-challenge"));
+    assert.equal(r.status, 200);
+    assert.equal(await r.text(), "tok-123");
+  } finally {
+    on.server.close();
+  }
+});
+
+test("the sign-in metadata names the issuer in answers, offers userinfo and the identity scopes", async () => {
+  const s = await serve();
+  try {
+    const a = await (await fetch(s.url.replace("/mcp", "/.well-known/oauth-authorization-server"))).json();
+    assert.equal(a.issuer, "https://mcp.test");
+    assert.equal(a.authorization_response_iss_parameter_supported, true);
+    assert.equal(a.userinfo_endpoint, "https://x.test/api/oauth/userinfo");
+    assert.deepEqual(a.scopes_supported, ["apps:deploy", "account:read", "openid", "email"]);
+    assert.deepEqual(a.code_challenge_methods_supported, ["S256"]);
+    const r = await (await fetch(s.url.replace("/mcp", "/.well-known/oauth-protected-resource"))).json();
+    assert.equal(r.resource, "https://mcp.test/mcp");
+  } finally {
+    s.server.close();
+  }
+});
+
+test("every tool states all three hints, as OpenAI's review requires", async () => {
+  const s = await serve();
+  try {
+    const c = await s.connect({ authorization: "Bearer fla_a1.ok" });
+    for (const t of (await c.listTools()).tools)
+      for (const h of ["readOnlyHint", "destructiveHint", "openWorldHint"] as const)
+        assert.equal(typeof t.annotations?.[h], "boolean", `${t.name}.${h}`);
+    await c.close();
   } finally {
     s.server.close();
   }

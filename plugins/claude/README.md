@@ -1,24 +1,46 @@
 # Flinger for Claude
 
-Ask Claude to put your project online and get back its web address.
+Ask Claude to build a site or web app for your business and put it online at a real address.
 
-## What it runs and sends
+## Install
 
-This plugin starts the [flinger-mcp](https://www.npmjs.com/package/flinger-mcp) server on your computer with npx, pinned to one version. When you ask for a deploy, the server uploads the text files, images and fonts in the folder you name to Flinger at go.flinger.ai. It leaves common secret files, dependencies and other binary files on your computer. It is not a full secret scanner, so check your folder first.
+Claude Code:
 
-## Use
+```
+/plugin marketplace add flingerapps/mcp
+/plugin install flinger@flinger
+```
 
-Ask: "Use Flinger to put this folder online."
+Then run `/mcp`, pick **flinger** and sign in to Flinger. You approve the connection once, and you can revoke it any time
+in Flinger → Settings → Connected tools.
 
-Without a key, each deploy makes a new app with a claim link, removed after about an hour unless you claim it. Add your Flinger key when the plugin asks for it to update apps in your account.
+Claude (web, desktop) and Cowork: Customize → Plugins → Add → Add marketplace → `flingerapps/mcp`, install **Flinger**, then
+connect it under the plugin's Connectors tab.
 
-## Tools
+## What's inside
 
-- deploy puts a project online, or updates it at the same address.
-- status says whether an app is live, building or failed.
-- sign_in connects the tool to your Flinger account with a link you approve.
-- download puts an app's latest code in a folder, so you can keep building it.
-- logs, rollback, set_keys and ask: read an app's logs, put back its previous version, store keys it needs, and ask about its data.
-- delete_app deletes an app, only after you confirm it by name.
+- **The Flinger connector** (`https://mcp.flinger.ai/mcp`), signed in to your Flinger account:
+  - `deploy` puts an app online, or updates it at the same address.
+  - `status` says whether an app is live, building or failed.
+  - `list_apps` lists the apps in your account.
+  - `account` shows your plan and usage.
+  - `download` gives an app's latest code, to keep building it. Secrets stay in Flinger.
+  - `delete_app` deletes an app, only after you confirm it by name.
+- **Skills:**
+  - `flinger-app-plan` asks what you want, plans and designs the app, and builds it to Flinger's deploy rules.
+  - `flinger-findable` gets a claimed app found on Google and in AI answers: robots.txt, sitemap, llms.txt, structured data and an FAQ.
 
-Everything except deploy needs the tool signed in. It cannot buy domains or make payments.
+## What it sends
+
+When you ask for a deploy, Claude sends the app's files (text, images and fonts) to Flinger at go.flinger.ai. Keep secrets
+out of the files: Flinger stores an app's keys separately, encrypted, and never sends them back.
+
+The connector can't buy domains, make payments or claim an app for anyone. Those stay with you.
+
+## Running the server on your computer instead
+
+The same tools, plus `logs`, `rollback`, `set_keys` and `ask`, are on npm as
+[flinger-mcp](https://www.npmjs.com/package/flinger-mcp): `npx -y flinger-mcp@latest`. See the
+[main README](https://github.com/flingerapps/mcp#readme).
+
+Support: support@flinger.ai · [Privacy](https://flinger.ai/policy/) · [Terms](https://flinger.ai/terms/)

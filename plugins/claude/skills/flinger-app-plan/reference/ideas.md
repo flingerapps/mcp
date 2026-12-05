@@ -1,0 +1,333 @@
+# Ideas people actually ask for
+
+For somebody who does not know what they want. Offer a few from one kind, never a list of fifty.
+
+## 💰 Sell something — Stores, downloads, pre-orders, deposits, tips
+
+- **Buying guides that sell** — Helpful guides that rank in search and link to your products. _(blog, files)_
+- **Catalogue that orders on WhatsApp** — Browse, tap, and the order arrives as a filled-in WhatsApp message. _(whatsapp)_
+- **Payment link sender** — Make a link for what they owe and send it on WhatsApp. _(payments, whatsapp)_
+- **One-product store** — Sell one thing exceptionally well, with a checkout that just works. _(payments)_
+- **Digital downloads** — Sell templates, guides or files; the link arrives after payment. _(payments, files)_
+- **Local marketplace** — A marketplace for one neighbourhood, where sellers list and buyers buy. _(payments)_
+- **Restaurant ordering** — Direct ordering without paying marketplace commissions. _(payments)_
+- **Pre-order store** — Sell something before you make it, and charge when it ships. _(payments)_
+- **Group buying** — Unlock a lower price as more people join the order. _(payments)_
+- **Gift registry** — A shareable registry for any occasion; guests claim what they will buy.
+- **Mystery box store** — Playful surprise commerce, with a reveal people want to share. _(payments)_
+- **Community merch** — A tiny storefront for a club, with pre-orders and sizes. _(payments)_
+- **Booking with a deposit** — Take the slot and the deposit together, so no-shows stop. _(payments)_
+- **Tip jar for a small maker** — One page, one button, thank-you note included. _(payments)_
+- **Photo to product listing** — One photo in; title, description and tags out. _(ai, files)_
+- **Listing translator for sellers** — Your listing in five languages, keeping the tone. _(ai)_
+- **Service packages page** — Three tiers, what is included, and a deposit button. _(payments)_
+- **Event ticket sales** — Sell tickets, check people in with a code at the door. _(payments)_
+- **Sell your photos** — A gallery where the full-resolution file arrives after payment. _(payments, files)_
+- **Course sales page** — Sell access, then let students sign in and watch. _(payments, accounts)_
+- **Made-to-order form** — Customer picks the options, sees the price, pays the deposit. _(payments)_
+- **Discount code checker** — Type a code, see the price before you commit.
+- **Second-hand listing board** — Neighbours list what they are selling; buyers message them. _(files)_
+- **Wholesale order form for regulars** — Repeat customers reorder their usual in one tap. _(payments)_
+- **Stall pitch booking for a market** — Traders book a pitch and pay the fee. _(payments)_
+- **Price calculator for a custom job** — Options in, an honest price out — no signup.
+- **Sell a digital ticket bundle** — Ten sessions, bought once, used over time. _(payments, accounts)_
+- **Refund request form** — Customers ask, you approve, everyone sees where it stands.
+
+## 💼 Run my business — Bookings, clients, invoices, stock, status
+
+- **Company updates for customers** — News, launches and notices, published when you are ready. _(blog)_
+- **WhatsApp booking confirmations** — Every booking sends the confirmation and the address, automatically. _(whatsapp)_
+- **Enquiries from WhatsApp in one list** — Messages become a tidy list with who replied and who did not. _(whatsapp)_
+- **Delivery updates on WhatsApp** — Out for delivery, delivered — sent when the status changes. _(whatsapp)_
+- **Broadcast list with real opt-in** — People opt in on a page; you message only those who did. _(whatsapp)_
+- **Chair booking for a salon** — Clients pick a stylist and a slot instead of messaging back and forth.
+- **Cafe table booking** — A one-page booking link for a small cafe with limited tables.
+- **Cricket net slot booking** — Club members book practice nets without a WhatsApp scramble.
+- **Gym class waitlist** — Full class? Join the list and get the spot when someone drops.
+- **Home bakery pre-orders** — Customers reserve this weekend's bakes before they sell out. _(payments)_
+- **Meeting room board** — See what is free right now and claim it for an hour.
+- **Consultation booking for a clinic** — Patients pick a slot and get the details they need to bring.
+- **Tutor timetable** — Parents book the free hours you actually have.
+- **Photographer session booking** — Packages, dates, and a deposit request in one flow. _(payments)_
+- **Equipment loan desk** — Who has the camera, and when it comes back.
+- **Barber queue joiner** — Join the queue from home; see how long is left.
+- **Car service drop-off slots** — Customers choose a morning or afternoon and describe the problem.
+- **Is my repair ready?** — Jewellery or phone-repair customers check their job without calling.
+- **Clinic queue status** — Patients see how many people are ahead before they leave home.
+- **Delivery day tracker** — Customers see where their order is without messaging you.
+- **Renovation progress log** — Photos and stages, so the client stops asking for updates. _(files)_
+- **Lost-and-found for a building** — Residents post found items; owners claim them.
+- **Order status for a print shop** — From artwork approved to ready for collection.
+- **Application status page** — Candidates see which stage they are at, instead of emailing.
+- **Maintenance request tracker** — Tenants report a problem and watch it get fixed.
+- **Warranty claim status** — Customers follow a claim from sent to settled.
+- **Shipment arrival board** — What lands this week, and what is late.
+- **Leave tracker for a small team** — Who is off, when, and how many days are left.
+- **Project status for clients** — One page per client: what is done, what is next.
+- **Client portal for a studio** — Each client signs in and sees their files, invoices and next steps. _(files, accounts)_
+- **Tailor measurements vault** — Customers' measurements saved once, reused for every order.
+- **Leads from the market stall** — Capture interested shoppers and follow up the next day.
+- **Tiny CRM for a one-person business** — Who you spoke to, what they wanted, and who is owed a reply.
+- **Membership with a members-only page** — People join, sign in, and get what only members see. _(accounts)_
+- **Property viewing manager** — Agents log viewings and buyers see their own shortlist. _(accounts)_
+- **Coaching client dashboard** — Each client sees their plan, notes and progress. _(accounts)_
+- **Support ticket inbox** — Customers raise an issue and follow it to closed.
+- **Course with student progress** — Lessons, completion, and who is stuck.
+- **Inventory for a small shop** — What is in stock, what to reorder, who changed it.
+- **Recruitment pipeline** — Candidates by stage, with notes the team shares.
+- **Subscription box manager** — Subscribers, their preferences, and this month's list. _(payments)_
+- **Quote builder for tradespeople** — Turn a site visit into a clean, shareable quote in two minutes.
+- **Invoice sender for a freelancer** — Make it, send it, and see what has not been paid. _(payments)_
+- **Subs tracker for a club** — Who has paid this season and who needs a nudge.
+- **Expense log for a side business** — Receipts in, totals by category out, ready for tax. _(files)_
+- **Petty cash book for a shop** — In, out, and what should be in the tin.
+- **Answers from your own documents** — Upload the handbook; staff ask it questions in plain words. _(ai, files, accounts)_
+- **Quote from a job description** — Describe the job; get a priced quote you can edit and send. _(ai)_
+- **Complaint sorter** — Messages sorted by urgency and topic, with a suggested reply. _(ai)_
+- **Shop dashboard on one screen** — Today's takings, bookings and what needs attention. _(accounts)_
+- **Document sign-off** — Send a document, get an approval with a timestamp. _(files)_
+- **Photo job sheets** — Before and after photos on each job, sent to the client. _(files)_
+- **Van stock check** — What is loaded, what ran out, what to restock.
+- **Timesheet for a small crew** — Hours in, weekly totals out, no spreadsheet. _(accounts)_
+- **Price list your staff can't get wrong** — One source of prices, always current, works offline.
+- **Supplier order pad** — The same twelve items, reordered in seconds.
+- **Customer feedback wall** — Reviews you collect yourself, shown on your page.
+- **Warranty registration** — Customers register the product; you get the record.
+- **Site visit report** — Notes, photos and next steps, sent before you drive off. _(files, ai)_
+- **Referral tracker** — Who sent you customers, and what you owe them.
+- **Staff handbook people actually read** — Searchable, on a phone, with the answers in plain words. _(ai, accounts)_
+
+## 🙋 Get people to reply — RSVPs, forms, waitlists, votes, surveys
+
+- **RSVP by WhatsApp** — Guests tap a link, reply in the app they already use. _(whatsapp)_
+- **Feedback request after a job** — One message, one tap, a score and a comment back. _(whatsapp)_
+- **Wedding RSVP with dietary notes** — Guests reply once; the couple sees totals by meal.
+- **Waitlist for something not built yet** — Collect emails, show how many are waiting.
+- **Feedback after an event** — Three questions, answered in twenty seconds, summarised for you.
+- **Volunteer sign-up sheet** — Slots to fill, and people claim the ones they can do.
+- **Job application form** — Applications in one list instead of scattered email.
+- **Complaint and suggestion box** — Anonymous if they want, sorted for you.
+- **Survey for a community group** — Ask five things, see the answers as charts.
+- **Competition entries** — Entries, rules, and a fair way to draw a winner.
+- **Newsletter sign-up with a freebie** — Email in, the download link out. _(files)_
+- **Vendor applications for a market** — Stall requests with photos, approved or declined. _(files)_
+- **Countdown people join** — A shared countdown showing how many are waiting with you.
+- **Prediction pool for an event** — Everyone predicts; the app scores it afterwards.
+- **Anonymous questions box** — Share a link, get honest questions, answer publicly.
+- **Name my thing** — Crowd-suggest names and vote for the best one.
+- **Availability poll for a small group** — Mark the times you can do; the best slot wins.
+- **Consent forms for a class trip** — Parents sign online; you see who has not.
+- **Petition with a signature count** — A cause, a count, and a share link.
+- **Photo submissions with sizes** — Entries with files, sorted and reviewable. _(files)_
+- **Interest check before you build** — Ask five questions; see if the idea has legs.
+- **Guest list check-in** — Names in, ticked off at the door on a phone.
+- **Anonymous team mood check** — One tap a week, trends for the manager.
+- **Open-mic sign-up** — Performers claim a slot in order.
+- **Question box for a talk** — Audience asks, everyone upvotes the best.
+- **Quote request form** — The details you always have to ask for, gathered once.
+- **AGM proxy votes** — Members vote or assign a proxy, counted automatically. _(accounts)_
+- **Bug report box for your app** — People report, you triage, they see the status.
+
+## 📄 Put something online — A page, a menu, a notice, an invite
+
+- **Blog with a newsletter** — Publish posts, collect subscribers, and send when you are ready. _(blog, files)_
+- **Changelog for your product** — What shipped and when, with an RSS feed people can follow. _(blog)_
+- **Help centre for your customers** — Answers people can search, so they stop emailing you. _(blog)_
+- **Recipe blog** — Recipes with photos, ingredients and steps, found by search engines. _(blog, files)_
+- **Menu with order-on-WhatsApp** — A menu page where every dish can be sent as an order message. _(whatsapp)_
+- **Click-to-chat button for a page** — One tap, the right number, the message already written. _(whatsapp)_
+- **Hawker stall one-pager** — Menu, opening hours and a map, on one page that loads instantly.
+- **Wedding invite page** — Details, directions and a photo, sent as a single link. _(files)_
+- **Freelance portfolio** — Six pieces of work, what you do, and one way to reach you.
+- **Link page for a small shop** — Everything a customer might want, one tap away.
+- **Charity fundraiser page** — The story, the goal, and a clear way to help.
+- **Restaurant menu with photos** — Dishes, prices and allergens, readable on a phone at the table. _(files)_
+- **Product launch page** — What it is, who it's for, and one button that matters.
+- **Personal CV page** — Your work history as a link instead of a PDF nobody opens.
+- **Tuition centre info page** — Subjects, fees, timings and how to enrol.
+- **Event details page** — Where, when, what to bring, and a map.
+- **Price list for a service** — Clear prices so people stop asking 'how much?'.
+- **Coming-soon teaser** — One promise, one photo, one line to hold attention. _(files)_
+- **Product comparison** — Make a complicated product easy to choose, side by side.
+- **Menu describer for a restaurant** — Turn a dish name into a mouth-watering line, in two languages. _(ai)_
+- **Social caption writer** — Photo and a few words in, captions and hashtags out. _(ai)_
+- **Directory of local businesses** — A browsable list one person curates.
+- **Opening hours that update themselves** — Holiday hours handled once, shown everywhere.
+- **Static FAQ that kills repeat questions** — The twelve questions you answer every week.
+- **Photo gallery for a venue** — Load fast on a phone, look expensive. _(files)_
+- **A page for one notice** — Roadworks, a closure, a change of plan — clear and shareable.
+- **Team page with real bios** — Who does what, with faces and contact.
+- **Before-and-after showcase** — Drag the slider; see the work speak.
+- **Digital menu with QR codes** — Update prices without reprinting anything.
+- **Tiny blog you actually keep up** — Write, schedule and publish posts that search engines can read. _(blog, files)_
+- **Map of where to find you** — Stall locations this month, on one map.
+- **Testimonials page** — Quotes, names and photos, arranged to convince. _(files)_
+- **Landing page with a waitlist** — One promise, one field, a count that rises.
+
+## 🙂 Show who I am — Résumé, portfolio, bio, case studies
+
+- **Wedding website for the two of you** — Your story, the details, and the RSVP in one place. _(files)_
+- **Family history page** — Photos, dates and stories, kept somewhere that lasts. _(files)_
+- **Pet of the house page** — A small, silly, beautifully made page about your dog. _(files)_
+- **Artist statement and works** — Pieces, prices and the thinking behind them. _(files)_
+- **Coach or therapist page** — How you work, who you help, and how to book a first call.
+- **Club or society page** — Who you are, when you meet, and how to join. _(files)_
+- **Side project showcase** — The things you made at weekends, presented properly. _(files)_
+- **Press kit for a small brand** — Logos, photos, the story and the contact, all downloadable. _(files)_
+- **Online résumé that updates itself** — One page you edit, always current, never a stale PDF. _(files)_
+- **Portfolio with case studies** — Six pieces of work, each with the story behind it. _(files)_
+- **About me page** — Who you are, what you do, and how to reach you. _(files)_
+- **Link in bio, but yours** — Everything you point people to, on a page you own.
+- **Speaker kit** — Bio, headshots, talk titles and past events, ready to send. _(files)_
+- **Now page** — What you are working on this month, updated when you like.
+- **Writing portfolio** — Your published pieces, collected and searchable. _(blog)_
+- **Freelance rate card** — Services, prices and what happens next, in one link.
+- **Photographer portfolio** — Galleries by shoot, loading fast on a phone. _(files)_
+- **Student project showcase** — Coursework and side projects, presented properly. _(files)_
+- **Testimonial wall** — Kind words people said, collected in one place.
+- **Availability page** — What you are open to right now, and how to ask.
+
+## 👨‍👩‍👧 Sort out my people — Rotas, splitting bills, who brings what
+
+- **Group order collector** — Collect what everyone wants, send the summary to the shop. _(whatsapp)_
+- **Family dinner vote** — Everyone suggests a place, everyone votes, the app announces the winner.
+- **Plant watering rota** — Housemates see whose turn it is and tick it off.
+- **Shift swap board** — Staff post shifts they cannot make; teammates pick them up.
+- **Five-a-side team picker** — Players say they are in; the app balances the teams.
+- **Neighbourhood tool library** — Borrow a drill from the block instead of buying one.
+- **Kopi run organiser** — Collect the office drinks order before someone goes down.
+- **Travel packing list for families** — One shared list, each person ticks their own things.
+- **Carpool rota for the school run** — Who drives which morning, agreed once.
+- **Potluck sign-up** — Nobody brings three bowls of the same salad.
+- **Group trip date finder** — Everyone marks the dates they can do; the best date wins.
+- **Chore rota for a shared house** — Rotates weekly, visible to everyone.
+- **Reunion planning board** — Ideas, votes and who has confirmed.
+- **Split the holiday bill** — Who paid for what, and the fewest transfers to settle up.
+- **Tip split for a shift** — Split the night's tips by hours worked, fairly and visibly.
+- **Shared house bills** — Who owes what this month, settled in one tap.
+- **Photo collection for an occasion** — Everyone drops their photos in one place, no app to install. _(files)_
+- **Book club picks** — Members nominate books, vote, and track who has finished.
+- **Streak challenge with friends** — A daily thing, and who has kept it up longest.
+- **Who is bringing what** — One list, claimed items, no duplicates.
+- **Babysitting swap circle** — Families trade hours instead of paying. _(accounts)_
+- **Lift sharing for an event** — Drivers offer seats; riders claim them.
+- **Shared shopping list for a house** — Add from anywhere, tick in the shop.
+- **Family calendar on the fridge screen** — Everything at a glance, nothing to install.
+- **Group gift pot** — Everyone chips in; the organiser sees the total. _(payments)_
+- **Pet care handover** — Feeding, meds and vet details for whoever is sitting.
+- **Chore points for kids** — Points for jobs done, redeemed for treats.
+- **Wedding seating planner** — Drag guests to tables; print the plan.
+- **Holiday itinerary everyone can edit** — One plan, everyone's flights, no group chat archaeology.
+- **Whose turn to pay** — Rotating tally for a lunch group.
+- **Reunion photo wall** — Everyone adds photos; nobody loses them. _(files)_
+
+## 🔧 Do this faster — Calculators, checklists, trackers, converters
+
+- **Message templates for your business** — The replies you send daily, one tap from a phone. _(whatsapp)_
+- **Subscription spend tracker** — Every renewal, the monthly total, and what to cancel.
+- **Savings goal tracker** — One goal, what is in, and how far to go.
+- **Price quote calculator for a service** — Options in, a price and a breakdown out.
+- **Freelance rate calculator** — Costs and hours in, the rate you should charge out.
+- **Fabric quantity calculator** — Measurements in, metres and cost out.
+- **Shipping cost checker** — Size and destination in, the right price out.
+- **Loan repayment what-if** — Change the numbers, see what happens to the monthly payment.
+- **Paint and tile estimator** — Room size in, how much to buy out, with a bit spare.
+- **Name picker with rules** — Pick fairly, never the same person twice in a row.
+- **Unit converter for a trade** — The handful of conversions you actually use, big buttons.
+- **Shift pay calculator** — Hours, rates and overtime in, take-home out.
+- **Dosage or dilution helper** — Ratios worked out so nobody does mental arithmetic.
+- **Timer board for a kitchen** — Several timers at once, labelled and loud.
+- **Photo resizer for listings** — Drop photos in, get the right size out, in the browser.
+- **QR code maker for a table** — Make, download and print a code per table.
+- **Checklist you reuse every time** — The same list, fresh each run, ticked from your phone.
+- **Reply drafter for your inbox** — Paste the message, get three replies in your own tone. _(ai)_
+- **Meeting notes to actions** — Paste the notes, get who does what by when. _(ai)_
+- **Recipe from what is in the fridge** — List what you have, get something worth cooking. _(ai)_
+- **Daily stand-up notes** — Three boxes, yesterday, today, blockers — kept locally.
+- **Shift handover notes** — What the next person needs to know, in one place.
+- **Barcode-free stock count** — Count out loud, tap to tally, export the numbers.
+- **Mileage log for tax** — Trips in, totals out, exportable.
+- **Medication or watering reminder board** — What is due today, marked off as you go.
+- **Meeting cost ticker** — Headcount and rates in; watch the money burn.
+- **Text cleaner for listings** — Strip the mess out of pasted text, instantly.
+- **Invoice number generator** — The right format, every time, without thinking.
+- **Delivery route order** — Ten stops, sensible order, opens in maps.
+- **Screenshot annotator** — Arrows and blurred bits, without an app. _(files)_
+- **Weekly plan on one page** — Print it Monday, keep it on the wall.
+- **Email subject line tester** — Paste it; see what stands out in an inbox. _(ai)_
+
+## 🎓 Learn or teach — Flashcards, lessons, practice, courses
+
+- **Weekly teaching notes** — What the class covered, published for parents to read. _(blog)_
+- **Tuition class tracker** — Parents see what was covered in each lesson and what homework is due.
+- **Flashcards that know what you forget** — Cards you keep getting wrong come back sooner.
+- **Reading log for a class** — Pupils log minutes read; the teacher sees the week at a glance.
+- **Driving-test practice questions** — Ten questions a day, with the ones you miss repeated.
+- **Recipe method, step by step** — One step at a time, hands-free, with timers.
+- **Vocabulary builder for a language** — Ten new words a day, revised until they stick.
+- **Times tables drill** — Short rounds, instant marking, a streak to protect.
+- **Interview question practice** — Questions by role, with your own notes on each.
+- **Course notes for a cohort** — One place for slides, notes and questions after class.
+- **Music practice log** — Minutes, pieces, and what to work on next.
+- **Exam countdown planner** — What to revise when, with what is done ticked off.
+- **Workshop feedback and certificates** — Attendees rate the session and get their certificate. _(files)_
+- **Study buddy for a subject** — Ask it anything about the topic, with quizzes when you are ready. _(ai)_
+- **CV to interview questions** — Paste a CV, get questions worth asking. _(ai)_
+- **Spelling practice for one child** — Their list, their words, ten minutes a night.
+- **Class attendance register** — Marked in seconds, totals at term end. _(accounts)_
+- **Homework submissions** — Pupils upload; you mark and comment. _(files, accounts)_
+- **Lesson library for a cohort** — Videos and notes, in the order they should be taken. _(accounts)_
+- **Quiz you can set in two minutes** — Questions in, a link out, results back.
+- **Certificate generator** — Names in, PDFs out, ready to send. _(files)_
+- **Language partner matcher** — Learners paired by level and time zone. _(accounts)_
+- **Chord practice tracker** — Which chords you keep fluffing, drilled more.
+- **Safety induction with a sign-off** — Watch, answer three questions, sign. _(accounts)_
+- **Revision timetable that adapts** — Behind on a topic? It gets more slots.
+- **Reading comprehension practice** — A passage, five questions, instant marking. _(ai)_
+- **Skills matrix for a team** — Who can do what, and where the gaps are. _(accounts)_
+
+## 🎮 Have a laugh — Games, quizzes and the deliberately silly
+
+- **Family quiz night** — You set the questions; everyone plays on their phones and sees the scores.
+- **Office bingo for meetings** — A card of the phrases everybody says, ticked off live.
+- **Secret Santa drawer** — Everyone joins, the app pairs them, nobody sees the whole list.
+- **Guess the baby photo** — Colleagues guess who is who; the app keeps score. _(files)_
+- **Countdown to the big day** — A shared countdown with a photo and a small daily surprise. _(files)_
+- **Two truths and a lie** — A party game a group plays from their own phones.
+- **Daily word puzzle** — One puzzle a day, same for everyone, streaks kept on the device.
+- **Memory card game** — Flip and match, with a timer and a personal best.
+- **Trivia for a subject you love** — Your questions, four answers, instant feedback.
+- **Spin the wheel decider** — Put the options in, let it choose.
+- **Pub quiz scoreboard** — Teams, rounds and running totals on one screen.
+- **Would you rather** — Endless pairs, and what everyone else picked.
+- **Personality quiz with a shareable result** — Twelve questions, one result card people post.
+- **This-or-that ranker** — Pick between pairs; the app builds your definitive ranking.
+- **Year in review card** — Turn a year of anything into a card worth sharing.
+- **Guess my score** — You set a challenge; friends try to beat your score.
+- **Compliment generator** — One kind line, endlessly, made to be sent to someone.
+- **Which one are you?** — Fun categories, an honest result, and a link back.
+- **Caption contest** — Everyone submits, everyone votes, one winner.
+- **Excuse generator** — A plausible excuse for any situation, ranked by nerve.
+- **Decide by coin, dramatically** — A silly ritual for decisions nobody wants to make.
+- **Rate my sandwich** — Photos, scores, and a leaderboard nobody asked for. _(files)_
+- **Passive-aggressive note maker** — Kitchen notices that get results, politely.
+- **Fake spaceship control panel** — Buttons, lights and noises that do absolutely nothing.
+- **Bad advice machine** — Deliberately terrible answers to real questions.
+- **Argument settler** — Two sides, one verdict, no appeals.
+- **Plant mood diary** — Log how your plant seems today; chart the vibes.
+- **Petty grievance tally** — A private count of small annoyances, for your eyes only.
+- **Random compliment doorbell** — Ring it, get told something nice.
+- **Overthinking timer** — Two minutes to decide, then it decides for you.
+- **Cat opinion poll** — Ask the internet what your cat is thinking.
+- **Desert island picks** — Your five, shared as a card.
+- **Guess the price game** — Real listings, wild guesses, running score.
+- **Emoji story decoder** — Guess the film from emoji; share your streak.
+- **Group ranking showdown** — Everyone ranks ten things; see how wrong your friends are.
+- **Team name generator** — Silly, sortable, and occasionally usable.
+- **Dice and card table** — A board game night without the missing pieces.
+- **Sound board for a group chat** — Buttons that make the noises your friends deserve.
+- **Fantasy league for anything** — Draft, score and argue about the results. _(accounts)_
+- **Haunted house rating** — Rate the tour, compare with everyone else.
+- **Pointless statistics about you** — Feed it numbers, get a chart nobody needed.
+- **Argue with a robot** — It disagrees with everything, politely. _(ai)_
+- **Confession booth for the office** — Anonymous, moderated, mildly dangerous.

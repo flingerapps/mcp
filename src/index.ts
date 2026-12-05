@@ -10,6 +10,7 @@ if (process.argv.includes("--http")) {
   const port = Number(process.env.PORT) || 8080;
   await startHttp(port, { apiBase: process.env.FLINGER_API, publicUrl: process.env.PUBLIC_URL,
     publicDiscoveryAgents: (process.env.PUBLIC_DISCOVERY_AGENTS ?? "").split(",").filter((a) => a.trim()),
+    openaiChallenge: process.env.OPENAI_APPS_CHALLENGE,
     log: (l) => console.error(l) });
   console.error(`flinger-mcp listening on :${port}/mcp`);
 } else {

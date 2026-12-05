@@ -17,7 +17,12 @@ import { createServer } from "./server.js";
 export const MAX_BODY_BYTES = 45_000_000;
 export const OAUTH_PREFIX = "fla_";
 const SCOPES = ["apps:deploy", "account:read"];
-const TRUSTED_ORIGINS = new Set(["https://claude.ai", "https://claude.com", "https://www.claude.com"]);
+// what the sign-in also answers (OpenID): who signed in, so ChatGPT workspaces can limit connections to their own domain
+const IDENTITY_SCOPES = ["openid", "email"];
+const TRUSTED_ORIGINS = new Set([
+  "https://claude.ai", "https://claude.com", "https://www.claude.com",
+  "https://chatgpt.com", "https://chat.openai.com",
+]);
 
 export interface HttpOptions {
   apiBase?: string; // the Flinger API, which is also where sign-in happens (/oauth/*)
@@ -29,6 +34,9 @@ export interface HttpOptions {
   // user-agent fragments, e.g. "mcptry"). A match may initialize and list tools with no credential; it still can't call
   // one. Empty (the default) = off. AI apps don't match, so they still get the 401 that brings up sign-in.
   publicDiscoveryAgents?: string[];
+  // OpenAI's plugin portal proves we own this host by fetching /.well-known/openai-apps-challenge (OPENAI_APPS_CHALLENGE).
+  // Empty (the default) = that address is a 404.
+  openaiChallenge?: string;
 }
 
 // what an indexer needs to describe the server; none of it touches an account
@@ -88,11 +96,14 @@ export function metadata(opts: HttpOptions) {
       authorization_endpoint: `${api}/oauth/authorize`,
       token_endpoint: `${api}/oauth/token`,
       registration_endpoint: `${api}/oauth/register`,
+      userinfo_endpoint: `${api}/oauth/userinfo`,
       response_types_supported: ["code"],
       grant_types_supported: ["authorization_code"],
       code_challenge_methods_supported: ["S256"],
       token_endpoint_auth_methods_supported: ["none", "client_secret_post", "client_secret_basic"],
-      scopes_supported: SCOPES,
+      // every answer from authorize names the issuer (RFC 9207), so a client can tell sign-ins from different servers apart
+      authorization_response_iss_parameter_supported: true,
+      scopes_supported: [...SCOPES, ...IDENTITY_SCOPES],
       service_documentation: "https://flinger.ai/mcp/",
     },
   };
@@ -214,6 +225,12 @@ export function createHandler(opts: HttpOptions = {}) {
     res.on("finish", () => log(`${req.method} ${path} ${res.statusCode} ${Date.now() - started}ms`));
 
     if (path === "/healthz" && req.method === "GET") return json(res, 200, { ok: true });
+    if (path === "/.well-known/openai-apps-challenge" && req.method === "GET") {
+      const token = (opts.openaiChallenge ?? "").trim();
+      if (!token) return json(res, 404, { error: "Not found." });
+      res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+      return void res.end(token);
+    }
     if (path === "/" && req.method === "GET") {
       res.writeHead(200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=300" });
       return void res.end(setupPage(opts));
@@ -237,7 +254,7 @@ export function createHandler(opts: HttpOptions = {}) {
     // stateless: no server-sent stream to open and no session to end
     if (req.method !== "POST") return json(res, 405, rpcError(-32000, "Method not allowed. Use POST."), { allow: "POST" });
     // a connector calls from its own servers; a browser page would send an Origin (MCP spec: validate it).
-    // Claude's own origins are let through, so a proxy that forwards one doesn't break the connector.
+    // Claude's and ChatGPT's own origins are let through, so a proxy that forwards one doesn't break the connector.
     const origin = req.headers.origin;
     if (origin && !TRUSTED_ORIGINS.has(origin.replace(/\/+$/, "")))
       return json(res, 403, rpcError(-32000, "Browser requests are not accepted."));
