@@ -1,5 +1,6 @@
-// The six tools, and nothing more. `delete` is absent on purpose: an agent must not be able to destroy
-// somebody's live app. Handlers return plain text written for the model to repeat to a person.
+// The tools. Handlers return plain text written for the model to repeat to a person. delete_app (5 Dec) destroys a
+// live app, so it is locked three ways: a first call that only describes, a `confirm` that must be the app's own name,
+// and Flinger itself, which takes it only from a tool the person signed in (never the account key).
 import * as path from "node:path";
 import { matchApps, type App } from "./apps.js";
 import { FlingerClient, FlingerError } from "./client.js";
@@ -372,6 +373,123 @@ export async function ask(d: Deps, a: { app: string; question: string }): Promis
     const app = await resolveApp(d.client, a.app);
     const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/ask`, { query: { q: a.question } });
     return ok(r.answer ?? r.reply ?? "Flinger had no answer for that.");
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── download ──────────────────────────────────────────────────────────────────────────────────────────────────
+interface AppCode {
+  tenant_id: string;
+  name: string;
+  fqdn?: string;
+  version?: { id?: string; at?: string; label?: string | null };
+  files?: Record<string, string>;
+  left_out?: string[];
+}
+
+const B64 = "__FORGE_B64__"; // how Flinger carries an image or font: this, then base64 of the bytes
+// characters of code a hosted reply carries before it points at Flinger instead: about 20k tokens, so one reply
+// doesn't crowd out the conversation (directory review asks for reasonably sized responses)
+const INLINE_MAX = 80_000;
+
+function versionLine(r: AppCode): string {
+  const v = r.version ?? {};
+  return `Version: ${v.label ? `"${v.label}"` : "the latest"}${v.at ? ` from ${v.at}` : ""}, what Flinger last deployed.`;
+}
+
+function secretsLine(r: AppCode): string[] {
+  return r.left_out?.length
+    ? [`Not included, because secrets never leave Flinger: ${r.left_out.join(", ")}. The app's keys stay set in Flinger.`]
+    : [];
+}
+
+/**
+ * The app's latest kept version, to keep building it here. Locally it is written into `path` (never over files already
+ * there unless `overwrite`); a hosted connector has no disk, so the text files come back in the reply.
+ */
+export async function download(d: Deps, a: { app: string; path?: string; overwrite?: boolean }): Promise<ToolResult> {
+  try {
+    if (d.hosted && !d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
+    const app = await resolveApp(d.client, a.app);
+    const r = await d.client.request<AppCode>("GET", `/v1/account/apps/${app.tenant_id}/code`);
+    const files = r.files ?? {};
+    const head = `${r.name}${r.fqdn ? ` (${address(r.fqdn)})` : ""}, ${Object.keys(files).length} files. ${versionLine(r)}`;
+
+    if (d.hosted) {
+      const text = Object.entries(files).filter(([, t]) => !t.startsWith(B64));
+      const binary = Object.keys(files).filter((p) => files[p].startsWith(B64));
+      const size = text.reduce((n, [, t]) => n + t.length, 0);
+      if (size > INLINE_MAX)
+        return ok(
+          [head, `It is too big to show here (${Math.round(size / 1000)} KB of text). The person downloads it as a .zip in ` +
+            "Flinger: the app's Versions tab → Download latest version.", ...secretsLine(r)].join("\n"),
+        );
+      return ok(
+        [head, ...secretsLine(r),
+          ...(binary.length ? [`Images and fonts not shown: ${binary.join(", ")}.`] : []),
+          "Deploying files with the same `name` updates this app at its address.",
+          ...text.map(([p, t]) => `\n=== ${p} ===\n${t}`)].join("\n"),
+      );
+    }
+
+    if (!a.path) return { text: "Give `path`: the full path of the folder to put the app in.", isError: true };
+    if (!path.isAbsolute(a.path)) return { text: `\`path\` must be a full path, not "${a.path}".`, isError: true };
+    const dest = path.resolve(a.path);
+    const { mkdir, writeFile, access } = await import("node:fs/promises");
+    const exists = (p: string) => access(p).then(() => true, () => false);
+    const targets = Object.keys(files)
+      .map((p) => [p, path.resolve(dest, p)] as const)
+      .filter(([, t]) => t.startsWith(dest + path.sep)); // never outside the folder, whatever a path says
+    if (!a.overwrite) {
+      const clash: string[] = [];
+      for (const [p, t] of targets) if (await exists(t)) clash.push(p);
+      if (clash.length)
+        return {
+          text: `${dest} already has ${clash.length} of these files (e.g. ${clash.slice(0, 3).join(", ")}). Nothing was written. ` +
+            "Ask the person: a new folder, or replace those files with Flinger's latest (overwrite: true)? Other files are never touched.",
+          isError: true,
+        };
+    }
+    for (const [p, t] of targets) {
+      await mkdir(path.dirname(t), { recursive: true });
+      const body = files[p];
+      await writeFile(t, body.startsWith(B64) ? Buffer.from(body.slice(B64.length), "base64") : body);
+    }
+    return ok(
+      [`Downloaded ${head}`, `Into: ${dest}`, ...secretsLine(r),
+        `Read BRIEF.md and BUILD_LOG.md there (if present) before changing anything. Deploying this folder with name "${r.name}" ` +
+          "updates the app at the same address."].join("\n"),
+    );
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── delete_app ────────────────────────────────────────────────────────────────────────────────────────────────
+/**
+ * Delete an app for good. Without `confirm` nothing happens: the reply says what would go, for the model to put to the
+ * person. With `confirm` (the app's exact name, once the person has said yes) Flinger tears it down. Flinger refuses
+ * the account key and a mismatched name itself; this is only the first of the locks.
+ */
+export async function deleteApp(d: Deps, a: { app: string; confirm?: string }): Promise<ToolResult> {
+  try {
+    if (d.hosted && !d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
+    const app = await resolveApp(d.client, a.app);
+    const where = app.fqdn ? ` at ${address(app.fqdn)}` : "";
+    if (!a.confirm?.trim())
+      return ok(
+        `Nothing was deleted. Deleting "${app.name}"${where} takes it offline and removes its database, files, saved versions ` +
+          "and chat for good; nothing can bring it back, and its address is freed. Ask the person, naming the app (and offer " +
+          `download first if they may want the code). Only if they say yes, call delete_app again with confirm: "${app.name}".`,
+      );
+    const r = await d.client.request<{ name?: string; steps?: string[]; left?: string[] }>(
+      "POST", `/v1/account/apps/${app.tenant_id}/delete`, { body: { confirm: a.confirm } },
+    );
+    return ok(
+      [`Deleted "${r.name ?? app.name}".`, ...(r.steps ?? []).map((s) => `- ${s}`),
+        ...(r.left?.length ? [`Still being removed (Flinger keeps trying): ${r.left.join(", ")}.`] : [])].join("\n"),
+    );
   } catch (e) {
     return fail(e);
   }

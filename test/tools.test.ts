@@ -199,3 +199,75 @@ test("the file store keeps one key per Flinger address, readable only by its own
   assert.equal(fileStore(file).load("https://a/api"), undefined);
   assert.equal(fileStore(file).load("https://b/api"), "k2.s");
 });
+
+// ── download and delete_app (5 Dec) ─────────────────────────────────────────────────────────────────────────
+const CAFE = { tenant_id: "t1", name: "solo-cafe", fqdn: "solo-cafe.flinger.ai", live: true };
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
+const CODE = {
+  tenant_id: "t1", name: "solo-cafe", fqdn: "solo-cafe.flinger.ai", version: { id: "v1", at: "2026-12-05T10:00:00Z" },
+  files: { "index.html": "<h1>cafe</h1>", "img/logo.png": "__FORGE_B64__" + PNG.toString("base64"), "../escape.txt": "no" },
+  left_out: [".env"],
+};
+const accountRoutes = (onDelete?: (body: any) => unknown): Route[] => [
+  (u) => (u.pathname.endsWith("/v1/account/apps") ? { body: { apps: [CAFE] } } : undefined),
+  (u) => (u.pathname.endsWith("/v1/account/apps/t1/code") ? { body: CODE } : undefined),
+  (u, init) => (u.pathname.endsWith("/v1/account/apps/t1/delete")
+    ? { body: onDelete?.(JSON.parse(String(init.body))) ?? { ok: true, name: "solo-cafe", steps: ["Took it offline"], left: [] } }
+    : undefined),
+];
+
+test("download writes the latest code with real image bytes, and nothing outside the folder", async () => {
+  const m = mock(accountRoutes(), "k.s");
+  const root = mkdtempSync(path.join(tmpdir(), "dl-"));
+  const dest = path.join(root, "cafe");
+  const r = await tools.download(m.deps, { app: "solo-cafe", path: dest });
+  assert.ok(!r.isError, r.text);
+  const { readFileSync, existsSync } = await import("node:fs");
+  assert.equal(readFileSync(path.join(dest, "index.html"), "utf8"), "<h1>cafe</h1>");
+  assert.deepEqual(readFileSync(path.join(dest, "img/logo.png")), PNG);
+  assert.ok(!existsSync(path.join(root, "escape.txt")));
+  assert.match(r.text, /\.env/);
+});
+
+test("download never replaces files already there unless told to", async () => {
+  const m = mock(accountRoutes(), "k.s");
+  const d = mkdtempSync(path.join(tmpdir(), "dl-"));
+  writeFileSync(path.join(d, "index.html"), "mine");
+  const r = await tools.download(m.deps, { app: "solo-cafe", path: d });
+  assert.ok(r.isError);
+  const { readFileSync } = await import("node:fs");
+  assert.equal(readFileSync(path.join(d, "index.html"), "utf8"), "mine");
+  assert.ok(!(await tools.download(m.deps, { app: "solo-cafe", path: d, overwrite: true })).isError);
+  assert.equal(readFileSync(path.join(d, "index.html"), "utf8"), "<h1>cafe</h1>");
+});
+
+test("hosted download returns the text files in the reply and names the images", async () => {
+  const m = mock(accountRoutes(), "k.s");
+  const r = await tools.download({ ...m.deps, hosted: true }, { app: "solo-cafe" });
+  assert.ok(!r.isError, r.text);
+  assert.match(r.text, /=== index\.html ===\n<h1>cafe<\/h1>/);
+  assert.match(r.text, /not shown: img\/logo\.png/);
+});
+
+test("delete_app does nothing on its first call, then sends the confirmed name", async () => {
+  const sent: any[] = [];
+  const m = mock(accountRoutes((b) => (sent.push(b), undefined)), "k.s");
+  const first = await tools.deleteApp(m.deps, { app: "solo-cafe" });
+  assert.match(first.text, /Nothing was deleted/);
+  assert.match(first.text, /confirm: "solo-cafe"/);
+  assert.equal(sent.length, 0);
+  assert.ok(!m.calls.some((c) => c.init.method === "POST"));
+  const second = await tools.deleteApp(m.deps, { app: "solo-cafe", confirm: "solo-cafe" });
+  assert.match(second.text, /Deleted "solo-cafe"/);
+  assert.deepEqual(sent, [{ confirm: "solo-cafe" }]);
+});
+
+test("delete_app passes on Flinger's refusal of the account key", async () => {
+  const m = mock([
+    ...accountRoutes(),
+    (u: URL) => (u.pathname.endsWith("/delete") ? { status: 403, body: { detail: "needs a tool signed in" } } : undefined),
+  ].reverse(), "k.s");
+  const r = await tools.deleteApp(m.deps, { app: "solo-cafe", confirm: "solo-cafe" });
+  assert.ok(r.isError);
+  assert.match(r.text, /signed in/);
+});

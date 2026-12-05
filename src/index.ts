@@ -18,7 +18,7 @@ if (process.argv.includes("--http")) {
     key: process.env.FLINGER_KEY,
     store: fileStore(defaultStorePath()),
   });
-  const keyTools = /^(1|true)$/i.test(process.env.FLINGER_PREVIEW_TOOLS ?? "");
+  const keyTools = !/^(0|false|no|off)$/i.test((process.env.FLINGER_PREVIEW_TOOLS ?? "").trim()); // on unless switched off
 
   await createServer({ client, keyTools }).connect(new StdioServerTransport());
 }

@@ -18,7 +18,7 @@ test("both plugins start exactly this version of the package", () => {
 
 test("the extension names the tools the server offers by default, and asks for the key safely", () => {
   const m = read("mcpb/manifest.json");
-  assert.deepEqual(m.tools.map((t: { name: string }) => t.name), ["deploy", "status", "sign_in"]);
+  assert.deepEqual(m.tools.map((t: { name: string }) => t.name), ["deploy", "status", "sign_in", "download", "delete_app", "logs", "rollback", "set_keys", "ask"]);
   assert.equal(m.user_config.flinger_key.sensitive, true);
   assert.equal(m.user_config.flinger_key.required, false);
 });

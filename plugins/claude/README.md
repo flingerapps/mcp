@@ -14,7 +14,11 @@ Without a key, each deploy makes a new app with a claim link, removed after abou
 
 ## Tools
 
-- deploy puts a project online.
-- status says whether an app is live, building or failed. It needs a key.
+- deploy puts a project online, or updates it at the same address.
+- status says whether an app is live, building or failed.
+- sign_in connects the tool to your Flinger account with a link you approve.
+- download puts an app's latest code in a folder, so you can keep building it.
+- logs, rollback, set_keys and ask: read an app's logs, put back its previous version, store keys it needs, and ask about its data.
+- delete_app deletes an app, only after you confirm it by name.
 
-It cannot delete apps, buy domains or make payments.
+Everything except deploy needs the tool signed in. It cannot buy domains or make payments.

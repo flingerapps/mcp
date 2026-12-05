@@ -38,9 +38,10 @@ test("tools are listed when signed in, each one marked read-only or write", asyn
     const c = await s.connect({ authorization: "Bearer fla_a1.ok" });
     const { tools, nextCursor } = await c.listTools();
     assert.equal(nextCursor, undefined);
-    assert.deepEqual(tools.map((t) => t.name), ["deploy", "status", "list_apps", "account"]);
+    assert.deepEqual(tools.map((t) => t.name), ["deploy", "status", "list_apps", "account", "download", "delete_app"]);
     for (const t of tools) assert.equal(t.inputSchema.type, "object", t.name);
-    assert.deepEqual(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name), ["status", "list_apps", "account"]);
+    assert.deepEqual(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name), ["status", "list_apps", "account", "download"]);
+    assert.equal(tools.find((t) => t.name === "delete_app")?.annotations?.destructiveHint, true);
     await c.close();
   } finally {
     s.server.close();
@@ -202,7 +203,7 @@ test("llms.txt, robots.txt and sitemap.xml describe this host and point back to 
     const body = await llms.text();
     assert.match(body, /^# Flinger MCP server\n\n> /);
     for (const want of ["https://mcp.test/mcp", "](https://mcp.test/)", "https://flinger.ai/mcp/", "github.com/flingerapps/mcp",
-      "list_apps (read-only)", "can't delete apps", "https://flinger.ai/terms/", "https://flinger.ai/policy/"])
+      "list_apps (read-only)", "confirms it by name", "https://flinger.ai/terms/", "https://flinger.ai/policy/"])
       assert.ok(body.includes(want), want);
 
     const robots = await (await get("/robots.txt")).text();

@@ -14,12 +14,34 @@ const INSTRUCTIONS =
 
 const LIMITS =
   " With `path`, text files, images and fonts are uploaded; video, audio, PDF and other binary files are not. " +
-  "Limits: no delete (the person does that in Flinger); one deploy at a time per app.";
+  "Limits: one deploy at a time per app.";
 const run = (r: tools.ToolResult) => ({ content: [{ type: "text" as const, text: r.text }], isError: r.isError });
 
 // Hints hosts use to decide what to ask the person about. Every tool talks to Flinger over the network.
 const READS = { readOnlyHint: true, openWorldHint: true };
 const CHANGES = { readOnlyHint: false, destructiveHint: true, openWorldHint: true }; // can replace what is live
+
+const DELETE_DESC =
+  "DESTRUCTIVE. Deletes an app from the account for good, when the person asks to delete or take down an app: it goes " +
+  "offline and its database, files, saved versions and chat are removed; nothing can bring it back. A call without " +
+  "`confirm` changes nothing and returns what would be removed, to put to the person. A call with `confirm` set to the " +
+  "app's exact name, after the person agrees, deletes it. Needs a signed-in tool (the account key can't delete).";
+const DELETE_INPUT = {
+  app: z.string().describe("App name, address or id"),
+  confirm: z.string().optional().describe("The app's exact name, only after the person has said yes to deleting it"),
+};
+function registerDelete(server: McpServer, deps: tools.Deps): void {
+  server.registerTool(
+    "delete_app",
+    {
+      title: "Delete app",
+      description: DELETE_DESC,
+      inputSchema: DELETE_INPUT,
+      annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+    },
+    async (a) => run(await tools.deleteApp(deps, a)),
+  );
+}
 
 const HOSTED_INSTRUCTIONS =
   "Flinger puts websites and web apps online. Every tool acts on the Flinger account this connector is signed in to. " +
@@ -37,7 +59,7 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
         "WRITE. Put a website or web app online in the account, or update it, and return its address and app id. " +
         "The same `name` as an existing app updates that app at the same address (what is live can be replaced). " +
         "Pass the app as `files`: { relativePath: textContent }. Images and fonts go as \"__FORGE_B64__\" + base64 of the bytes. " +
-        "Secrets files (.env, keys) are refused. Limits: 1 MB a text file, 8 MB of text in all; no delete.",
+        "Secrets files (.env, keys) are refused. Limits: 1 MB a text file, 8 MB of text in all.",
       inputSchema: {
         files: z
           .record(z.string(), z.string())
@@ -83,6 +105,22 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
     },
     async () => run(await tools.account(deps)),
   );
+
+  server.registerTool(
+    "download",
+    {
+      title: "Get an app's code",
+      description:
+        "READ-ONLY. The latest deployed version of an app's code, to keep building it in this chat: every text file in the " +
+        "reply (secrets such as .env are never included; images and fonts are named only). Deploying the changed files with " +
+        "the same `name` updates the app. A big app is too large to show; the reply then says where the person downloads it.",
+      inputSchema: { app: z.string().describe("App name, address or id (from list_apps)") },
+      annotations: READS,
+    },
+    async (a) => run(await tools.download(deps, a)),
+  );
+
+  registerDelete(server, deps);
 
   return server;
 }
@@ -142,15 +180,35 @@ export function createServer(deps: tools.Deps): McpServer {
     async (a) => run(await tools.signIn(deps, a)),
   );
 
-  // logs, rollback, set_keys and ask call routes the Flinger API doesn't serve yet. Offering a tool that
-  // always fails wastes the person's time, so they stay off until asked for.
+  server.registerTool(
+    "download",
+    {
+      title: "Download app code",
+      description:
+        "Put the latest deployed version of an app from the person's account into a folder, to keep building it here, e.g. after " +
+        "sign_in switched this tool to the client's account. Secrets (.env, keys) are never included. Won't replace files the " +
+        "folder already has unless `overwrite` (ask the person first). Deploying that folder with the app's name then updates it. " +
+        "Needs the tool signed in (sign_in); the account key can't download.",
+      inputSchema: {
+        app: z.string().describe("App name, address or id"),
+        path: z.string().describe("Absolute path of the folder to put the app in"),
+        overwrite: z.boolean().optional().describe("true to replace files already there (others are left alone); only when the person says so"),
+      },
+      annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    },
+    async (a) => run(await tools.download(deps, a)),
+  );
+
+  registerDelete(server, deps);
+
+  // logs, rollback, set_keys and ask (Flinger serves their routes since 5 Dec). On by default; FLINGER_PREVIEW_TOOLS=0 leaves them out.
   if (!deps.keyTools) return server;
 
   server.registerTool(
     "logs",
     {
       title: "App logs",
-      description: "Recent log lines from the app, to diagnose a problem. Needs the tool signed in (sign_in) or FLINGER_KEY.",
+      description: "The end of the app's logs (while running, and its last build; secrets masked), to diagnose a problem. Needs the tool signed in (sign_in) or FLINGER_KEY.",
       inputSchema: { app: z.string(), lines: z.number().int().min(1).max(500).optional() },
       annotations: READS,
     },
@@ -183,7 +241,7 @@ export function createServer(deps: tools.Deps): McpServer {
     "ask",
     {
       title: "Ask app data",
-      description: "Ask the app's own data a question in plain words, e.g. 'how many products do I have'. Read-only. Needs the tool signed in (sign_in) or FLINGER_KEY.",
+      description: "Ask about the app in plain words: its data ('how many orders today?'), what's broken, which version is live. Read-only: it never changes data. Needs the tool signed in with sign_in (an account key can't read the app's data).",
       inputSchema: { app: z.string(), question: z.string() },
       annotations: READS,
     },

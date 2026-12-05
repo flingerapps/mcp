@@ -112,8 +112,8 @@ export function setupPage(opts: HttpOptions): string {
     "## Listing (for a connector's name and description)",
     "",
     "- Title: Flinger",
-    "- Short description: Business hosting from your AI assistant: deploy sites and web apps, update them live, check status.",
-    "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, and see your plan and usage, all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools. Apps can't be deleted through the connector.",
+    "- Short description: Business hosting from your AI assistant: deploy sites and web apps, update them live, check status, pick up their code.",
+    "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, and see your plan and usage, pick up an app's latest code to keep building it, and delete an app when you ask (it checks with you first, by name), all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools.",
     "- Website: https://flinger.ai/mcp/",
     "",
     "## Connect",
@@ -131,7 +131,7 @@ export function setupPage(opts: HttpOptions): string {
     "",
     ...TOOL_LINES,
     "",
-    "To check an uncertain deploy, call status with the app id it returned. Deleting apps is not possible through this connector.",
+    "To check an uncertain deploy, call status with the app id it returned. delete_app deletes nothing on its first call: it says what would go, and deletes only when called again with the app's exact name, after the person agrees.",
     "",
   ].join("\n");
 }
@@ -142,6 +142,8 @@ const TOOL_LINES = [
   "- status (read-only): is one app live, building or failed. Input: app (name, address or id).",
   "- list_apps (read-only): every app in the account, with ids.",
   "- account (read-only): the account's plan, limits and usage.",
+  "- download (read-only): the latest deployed code of an app, to keep building it. Input: app. Secrets are never included.",
+  "- delete_app (destructive): delete an app for good. Input: app, then confirm (its exact name) once the person agrees.",
 ];
 
 /**
@@ -167,8 +169,8 @@ export function llmsTxt(opts: HttpOptions): string {
     "",
     ...TOOL_LINES,
     "",
-    "The app is sent as files in the call, since a remote server can't read the person's folders. It can't delete apps, " +
-      "buy domains, make payments or claim an app for anyone: those stay with the person.",
+    "The app is sent as files in the call, since a remote server can't read the person's folders. It deletes an app only when " +
+      "the person asks and confirms it by name. It can't buy domains, make payments or claim an app for anyone: those stay with the person.",
     "",
     "## Connect",
     "",

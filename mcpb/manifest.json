@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "flinger",
   "display_name": "Flinger",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Business hosting from your AI assistant: deploy sites and web apps, update them live, check status.",
   "long_description": "Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up.\n\nWithout a key you get a claim link, and the app is removed after about an hour unless you claim it. Once you sign in (ask your assistant to sign in to Flinger, or tick \"sign in the tool\" when claiming), deploying the same name updates the same app.\n\nUploads text, images and fonts, and leaves common secret files on your computer. It is not a full secret scanner, so check your folder before publishing.",
   "author": { "name": "Flinger", "url": "https://flinger.ai" },
@@ -23,7 +23,13 @@
   "tools": [
     { "name": "deploy", "description": "Put a website or web app online and return its address." },
     { "name": "status", "description": "Say whether an app is live, building or failed. Needs sign-in." },
-    { "name": "sign_in", "description": "Connect this tool to your Flinger account with a link you approve." }
+    { "name": "sign_in", "description": "Connect this tool to your Flinger account with a link you approve." },
+    { "name": "download", "description": "Put an app's latest code from your account in a folder, to keep building it. Needs sign-in." },
+    { "name": "delete_app", "description": "Delete an app for good, only after you confirm it by name. Needs sign-in." },
+    { "name": "logs", "description": "The end of an app's logs, with secrets masked. Needs sign-in." },
+    { "name": "rollback", "description": "Put an app back on its previous version. Needs sign-in." },
+    { "name": "set_keys", "description": "Store keys an app needs, encrypted; values are never shown again. Needs sign-in." },
+    { "name": "ask", "description": "Ask about an app's data in plain words. Read-only. Needs sign-in." }
   ],
   "user_config": {
     "flinger_key": {
