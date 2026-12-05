@@ -5,7 +5,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { startHttp } from "../src/http.js";
 
-async function serve() {
+async function serve(extra: { publicDiscoveryAgents?: string[] } = {}) {
   const seen: { url: string; key?: string; agent?: string; body?: any }[] = [];
   const logs: string[] = [];
   const fetchImpl = (async (u: URL, init: RequestInit) => {
@@ -22,7 +22,7 @@ async function serve() {
       return new Response(JSON.stringify({ apps: [{ tenant_id: "t1", name: "cafe", fqdn: "cafe.flinger.app", live: true }] }));
     return new Response(JSON.stringify({ ok: true, tenant_id: "t1", fqdn: "cafe.flinger.app" }));
   }) as unknown as typeof fetch;
-  const server = await startHttp(0, { host: "127.0.0.1", apiBase: "https://x.test/api", publicUrl: "https://mcp.test", fetchImpl, waitSeconds: 0, log: (l) => logs.push(l) });
+  const server = await startHttp(0, { host: "127.0.0.1", apiBase: "https://x.test/api", publicUrl: "https://mcp.test", fetchImpl, waitSeconds: 0, log: (l) => logs.push(l), ...extra });
   const url = `http://127.0.0.1:${(server.address() as AddressInfo).port}/mcp`;
   const connect = async (headers: Record<string, string> = {}) => {
     const c = new Client({ name: "muse", version: "1.0.0" });
@@ -242,5 +242,37 @@ test("a signed-in deploy that Flinger put up unclaimed (plan full) says so plain
     assert.doesNotMatch(text, /sign in the tool/i);
   } finally {
     server.close();
+  }
+});
+
+test("a listed indexer can initialize and list tools without signing in, but never call one; AI apps still get the sign-in", async () => {
+  const rpc = (method: string, params: object = {}) => JSON.stringify({ jsonrpc: "2.0", id: 1, method, params });
+  const init = rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "idx", version: "1" } });
+  const headers = (ua: string) => ({ "user-agent": ua, "content-type": "application/json", accept: "application/json, text/event-stream" });
+  const off = await serve();
+  try {
+    // off by default: the indexer is asked to sign in like anyone
+    assert.equal((await fetch(off.url, { method: "POST", headers: headers("mcptry.com indexer"), body: init })).status, 401);
+  } finally {
+    off.server.close();
+  }
+  const s = await serve({ publicDiscoveryAgents: ["mcptry"] });
+  try {
+    const ok = await fetch(s.url, { method: "POST", headers: headers("mcptry.com indexer"), body: init });
+    assert.equal(ok.status, 200);
+    const list = await (await fetch(s.url, { method: "POST", headers: headers("mcptry.com indexer"), body: rpc("tools/list") })).json();
+    assert.ok(list.result.tools.some((t: { name: string }) => t.name === "deploy"));
+    // a tool call, or a batch hiding one, still needs a sign-in
+    const call = rpc("tools/call", { name: "list_apps", arguments: {} });
+    assert.equal((await fetch(s.url, { method: "POST", headers: headers("mcptry.com indexer"), body: call })).status, 401);
+    const batch = JSON.stringify([JSON.parse(rpc("tools/list")), JSON.parse(call)]);
+    assert.equal((await fetch(s.url, { method: "POST", headers: headers("mcptry.com indexer"), body: batch })).status, 401);
+    // an AI app (any other user agent) gets the 401 that brings up sign-in
+    const app = await fetch(s.url, { method: "POST", headers: headers("Claude-User"), body: init });
+    assert.equal(app.status, 401);
+    assert.match(app.headers.get("www-authenticate") ?? "", /resource_metadata=/);
+    assert.equal(s.seen.length, 0); // nothing reached Flinger
+  } finally {
+    s.server.close();
   }
 });

@@ -8,7 +8,9 @@ import { defaultStorePath, fileStore } from "./store.js";
 if (process.argv.includes("--http")) {
   // remote connector: each request brings its own key, so FLINGER_KEY and the key store are not used
   const port = Number(process.env.PORT) || 8080;
-  await startHttp(port, { apiBase: process.env.FLINGER_API, publicUrl: process.env.PUBLIC_URL, log: (l) => console.error(l) });
+  await startHttp(port, { apiBase: process.env.FLINGER_API, publicUrl: process.env.PUBLIC_URL,
+    publicDiscoveryAgents: (process.env.PUBLIC_DISCOVERY_AGENTS ?? "").split(",").filter((a) => a.trim()),
+    log: (l) => console.error(l) });
   console.error(`flinger-mcp listening on :${port}/mcp`);
 } else {
   const client = new FlingerClient({

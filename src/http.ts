@@ -25,6 +25,24 @@ export interface HttpOptions {
   fetchImpl?: typeof fetch;
   waitSeconds?: number;
   log?: (line: string) => void;
+  // Directories and registries that index servers without signing in (PUBLIC_DISCOVERY_AGENTS, comma-separated
+  // user-agent fragments, e.g. "mcptry"). A match may initialize and list tools with no credential; it still can't call
+  // one. Empty (the default) = off. AI apps don't match, so they still get the 401 that brings up sign-in.
+  publicDiscoveryAgents?: string[];
+}
+
+// what an indexer needs to describe the server; none of it touches an account
+const DISCOVERY_METHODS = new Set(["initialize", "notifications/initialized", "ping", "tools/list", "prompts/list", "resources/list"]);
+const DISCOVERY_MAX_BYTES = 64_000;
+
+export function isDiscoveryAgent(userAgent: string | undefined, agents: string[] = []): boolean {
+  const ua = (userAgent ?? "").toLowerCase();
+  return !!ua && agents.some((a) => a.trim() && ua.includes(a.trim().toLowerCase()));
+}
+
+function onlyDiscovery(body: unknown): boolean {
+  const msgs = Array.isArray(body) ? body : [body];
+  return msgs.length > 0 && msgs.every((m) => !!m && typeof m === "object" && DISCOVERY_METHODS.has((m as { method?: string }).method ?? ""));
 }
 
 /** The credential from `Authorization: Bearer <token>` or `X-Flinger-Key: <key>`. */
@@ -73,7 +91,7 @@ export function metadata(opts: HttpOptions) {
       response_types_supported: ["code"],
       grant_types_supported: ["authorization_code"],
       code_challenge_methods_supported: ["S256"],
-      token_endpoint_auth_methods_supported: ["none"],
+      token_endpoint_auth_methods_supported: ["none", "client_secret_post", "client_secret_basic"],
       scopes_supported: SCOPES,
       service_documentation: "https://flinger.ai/mcp/",
     },
@@ -94,10 +112,8 @@ export function setupPage(opts: HttpOptions): string {
     "## Listing (for a connector's name and description)",
     "",
     "- Title: Flinger",
-    "- Short description: Put the websites and web apps you build online, at a real address, in your own Flinger account.",
-    "- Description: Ask your assistant to publish what it built and get a live link back in seconds. Updating an app by name " +
-      "keeps the same address. Check whether an app is live, list your apps, and see your plan. You sign in to Flinger once " +
-      "and can revoke access any time in Flinger → Settings → Connected tools. Apps can't be deleted through the connector.",
+    "- Short description: Business hosting from your AI assistant: deploy sites and web apps, update them live, check status.",
+    "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, and see your plan and usage, all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools. Apps can't be deleted through the connector.",
     "- Website: https://flinger.ai/mcp/",
     "",
     "## Connect",
@@ -225,7 +241,19 @@ export function createHandler(opts: HttpOptions = {}) {
       return json(res, 403, rpcError(-32000, "Browser requests are not accepted."));
 
     const credential = keyFrom(req);
-    if (!credential) return unauthorized(res, "Sign in to Flinger to use this connector.");
+    if (!credential) {
+      if (!isDiscoveryAgent(req.headers["user-agent"], opts.publicDiscoveryAgents))
+        return unauthorized(res, "Sign in to Flinger to use this connector.");
+      // a listed indexer: describe the server, nothing more, and no account behind it
+      let body: unknown;
+      try {
+        body = JSON.parse(await readBody(req, DISCOVERY_MAX_BYTES));
+      } catch {
+        return unauthorized(res, "Sign in to Flinger to use this connector.");
+      }
+      if (!onlyDiscovery(body)) return unauthorized(res, "Sign in to Flinger to use this connector.");
+      return answer(req, res, body, new FlingerClient({ apiBase: opts.apiBase, fetchImpl: opts.fetchImpl }));
+    }
     const client = new FlingerClient({
       apiBase: opts.apiBase,
       key: credential.startsWith(OAUTH_PREFIX) ? undefined : credential,
@@ -247,6 +275,10 @@ export function createHandler(opts: HttpOptions = {}) {
       return json(res, 400, rpcError(-32700, "Parse error: the body must be JSON-RPC 2.0."));
     }
 
+    return answer(req, res, body, client);
+  };
+
+  async function answer(req: IncomingMessage, res: ServerResponse, body: unknown, client: FlingerClient): Promise<void> {
     const server = createServer({ client, hosted: true, waitSeconds: opts.waitSeconds ?? 45 });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
@@ -260,7 +292,7 @@ export function createHandler(opts: HttpOptions = {}) {
       log(`error: ${(e as Error).message}`);
       if (!res.headersSent) json(res, 500, rpcError(-32603, "Internal error."));
     }
-  };
+  }
 }
 
 export function startHttp(port: number, opts: HttpOptions & { host?: string } = {}): Promise<Server> {
