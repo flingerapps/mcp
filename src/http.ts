@@ -113,7 +113,7 @@ export function setupPage(opts: HttpOptions): string {
     "",
     "- Title: Flinger",
     "- Short description: Business hosting from your AI assistant: deploy sites and web apps, update them live, check status, pick up their code.",
-    "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, and see your plan and usage, pick up an app's latest code to keep building it, and delete an app when you ask (it checks with you first, by name), all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools.",
+    "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, see your plan and usage, pick up an app's latest code to keep building it, and delete an app when you ask (it checks with you first, by name), all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools.",
     "- Website: https://flinger.ai/mcp/",
     "",
     "## Connect",
