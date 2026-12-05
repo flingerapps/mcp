@@ -1,6 +1,6 @@
 {
   "name": "flinger",
-  "version": "0.2.9",
+  "version": "0.2.10",
   "description": "Deployment and hosting for your business, from Claude: put sites and web apps online at a real address, update them in place and check they are live.",
   "author": { "name": "Flinger", "url": "https://flinger.ai" },
   "homepage": "https://flinger.ai/mcp/",

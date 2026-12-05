@@ -271,3 +271,28 @@ test("delete_app passes on Flinger's refusal of the account key", async () => {
   assert.ok(r.isError);
   assert.match(r.text, /signed in/);
 });
+
+// ── "update it, or a new app?" (5 Dec) ──────────────────────────────────────────────────────────────────────
+test("Flinger's update-or-new question says how to answer each way, and new: true is sent", async () => {
+  const bodies: any[] = [];
+  const m = mock([
+    (u) => (u.pathname.endsWith("/v1/account/apps") ? { body: { apps: [] } } : undefined),
+    (u, init) => {
+      if (!u.pathname.endsWith("/v1/fling")) return undefined;
+      const b = JSON.parse(String(init.body));
+      bodies.push(b);
+      return b.new
+        ? { body: { ok: true, tenant_id: "t9", fqdn: "rosas-bakery.flinger.ai", claimed: true } }
+        : { body: { ok: false, action: "need_update_choice", reply: "Looks like an update to mcp-try-example. Update it, or a new app?" } };
+    },
+    (u) => (u.pathname.endsWith("/v1/account/apps/t9") ? { body: { tenant_id: "t9", name: "rosas-bakery", fqdn: "rosas-bakery.flinger.ai", live: true } } : undefined),
+  ], "k.s");
+  const asked = await tools.deploy(m.deps, { files: { "index.html": "x" }, name: "rosas-bakery" });
+  assert.ok(asked.isError);
+  assert.match(asked.text, /Nothing was deployed/);
+  assert.match(asked.text, /new: true/);
+  assert.equal(bodies[0].new, undefined);                       // never sent unless the person chose it
+  const made = await tools.deploy(m.deps, { files: { "index.html": "x" }, name: "rosas-bakery", new: true });
+  assert.ok(!made.isError, made.text);
+  assert.equal(bodies[1].new, true);
+});

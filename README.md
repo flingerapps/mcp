@@ -119,7 +119,7 @@ In a browser chat that can't add a connector, copy **flinger.md** from [fling.md
 - **Sign in with Flinger (OAuth 2.1):** clients find it on their own from the `401` and `/.well-known/oauth-protected-resource`. Authorization code with PKCE (S256), dynamic client registration, public clients. The person approves on Flinger's usual "sign this tool in" page; the connection then appears under Settings → Connected tools, where Revoke ends it at once.
 - **Or an account key**, for clients without OAuth: `Authorization: Bearer <key>` or `X-Flinger-Key: <key>`, from Settings → Connected tools.
 - Every request needs one or the other. Credentials are never logged or stored.
-- **Tools:** `deploy` (write: `files`, optional `name` and `region`; returns the address and app id), `status` (read-only: one app), `list_apps` (read-only: every app with its id), `account` (read-only: plan, limits and usage), `download` (read-only: an app's latest code, in the reply), `delete_app` (destructive: asks first, then needs the app's exact name). The app is sent as `files`, since a remote server can't read your folders.
+- **Tools:** `deploy` (write: `files`, optional `name`, `region` and `new`; returns the address and app id), `status` (read-only: one app), `list_apps` (read-only: every app with its id), `account` (read-only: plan, limits and usage), `download` (read-only: an app's latest code, in the reply), `delete_app` (destructive: asks first, then needs the app's exact name). The app is sent as `files`, since a remote server can't read your folders.
 - **Settings:** `PORT`, `PUBLIC_URL` (default `https://mcp.flinger.ai`), `FLINGER_API` (default production).
 - **Pages for people and crawlers:** `GET /` is the setup in Markdown (everything a connector form asks for), plus `/llms.txt`, `/robots.txt` and `/sitemap.xml`.
 
@@ -165,7 +165,7 @@ An account key can deploy, check status and logs, roll back and set keys. It can
 
 | Tool | What it does |
 |---|---|
-| `deploy` | Uploads a project folder (or a set of files) and returns its address. The app is named after the folder unless you give a name. If Flinger refuses the app, you get the reason and, where known, the file, line and fix. |
+| `deploy` | Uploads a project folder (or a set of files) and returns its address. The app is named after the folder unless you give a name. If Flinger asks "update it, or a new app?", you choose: the same name updates it, and `new` makes a separate app. If Flinger refuses the app, you get the reason and, where known, the file, line and fix. |
 | `status` | Says whether an app is live, building or failed. With no app named, lists your apps. Needs sign-in. |
 | `sign_in` | Gives you a link to connect this server to your Flinger account, or says which account it is signed in to. Ask it to switch account to work on an app in someone else's account, such as a client's, once they approve. |
 | `download` | Puts the latest deployed version of an app into a folder, so you can keep building it here. Secrets such as `.env` stay in Flinger. It won't replace files already in the folder unless you say so. Deploying that folder again with the app's name updates it at the same address. Needs a link sign-in (not an account key). |

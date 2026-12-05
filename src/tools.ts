@@ -83,6 +83,7 @@ export interface DeployArgs {
   files?: Record<string, string>;
   name?: string;
   region?: string;
+  new?: boolean; // the person's answer to "update it, or a new app?": a separate app
 }
 
 /**
@@ -132,7 +133,11 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       c.mayHaveAccount && name ? await findApps(c, name).then((f) => f.hits, () => undefined) : [];
 
     const res = await c.request<any>("POST", "/v1/fling", {
-      body: { files: got.files, name, region: a.region, built_with: builtWith(d.host), ...(c.key ? { flinger_key: c.key } : {}) },
+      body: {
+        files: got.files, name, region: a.region, built_with: builtWith(d.host),
+        ...(a.new ? { new: true } : {}),
+        ...(c.key ? { flinger_key: c.key } : {}),
+      },
     });
     if (res.agent_key) c.agentKey = res.agent_key;
 
@@ -141,6 +146,15 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       return ok(`${res.reply}\nAsk the person which region, then call deploy again with \`region\`. It can't be changed later without downtime.\n${opts}`);
     }
     // A question back means nothing was deployed, even when the reply says ok and names an existing app.
+    if (res.action === "need_update_choice" && c.mayHaveAccount) {
+      return {
+        text:
+          `Nothing was deployed. Flinger asked: ${res.reply ?? "update the app it found, or make a new one?"}\n` +
+          "Ask the person which they want, and don't choose for them. To UPDATE the app Flinger named, deploy again with " +
+          "`name` set to that app's name. For a SEPARATE new app, deploy again with `new: true` (and the `name` they want).",
+        isError: true,
+      };
+    }
     if (/^(need|confirm)_/.test(res.action ?? "")) {
       return {
         text:

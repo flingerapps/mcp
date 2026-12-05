@@ -138,7 +138,7 @@ export function setupPage(opts: HttpOptions): string {
 
 // one list for the setup page and llms.txt, so the two never disagree about what the connector can do
 const TOOL_LINES = [
-  "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region. Returns the address and app id.",
+  "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region, and new (true when the person chose a separate app over updating one). Returns the address and app id.",
   "- status (read-only): is one app live, building or failed. Input: app (name, address or id).",
   "- list_apps (read-only): every app in the account, with ids.",
   "- account (read-only): the account's plan, limits and usage.",
