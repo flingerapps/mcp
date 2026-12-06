@@ -41,10 +41,4 @@ checker (`/api/v1/preflight`) before a deploy. Nothing is sent to any other serv
 
 The connector can't buy domains, make payments or claim an app for anyone. Those stay with you.
 
-## Running the server on your computer instead
-
-The same tools, plus `logs`, `rollback`, `set_keys` and `ask`, are on npm as
-[flinger-mcp](https://www.npmjs.com/package/flinger-mcp): `npx -y flinger-mcp@latest`. See the
-[main README](https://github.com/flingerapps/mcp#readme).
-
 Support: support@flinger.ai · [Privacy](https://flinger.ai/policy/) · [Terms](https://flinger.ai/terms/)

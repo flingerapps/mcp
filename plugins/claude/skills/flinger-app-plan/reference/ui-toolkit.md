@@ -127,8 +127,7 @@ scroll; anything that moves under a user who asked for reduced motion; layout th
 
 - **Superdesign (MIT):** use the *method* (§2) only. Its canvas needs the `@superdesign/cli` and a `superdesign login`,
   so it is out: never suggest it, install it or depend on it.
-- **Better Design (MIT):** an MCP server plus design-system files. If the person's tool already has it connected, use its
-  principles and review rules. Otherwise use §1 and §6 here. The systems imitate well-known brands — see "borrow the feel".
+- **Better Design (MIT):** design-system files. Use §1 and §6 here. The systems imitate well-known brands — see "borrow the feel".
 - **Design Taste (MIT):** installs as agent skills in the person's own tool. The genre list (§1) and checklists (§6) come
   from it; there is no need to install anything for them to work here.
 - **Canvas UI (MIT + Commons Clause):** free to use inside a client's site, including paid work. You may NOT sell,

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "flinger",
-  "version": "0.3.8",
+  "version": "0.3.9",
   "description": "Deployment and hosting for your business: plan and build a site or web app, put it online at a real address, update it in place, check it is live, pick up an app's code to keep building it, and get it found on Google and in AI answers.",
   "author": {
     "name": "Flinger",

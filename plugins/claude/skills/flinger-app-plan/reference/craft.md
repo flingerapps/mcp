@@ -203,7 +203,7 @@ WHATSAPP
 - Respect the rules that get accounts blocked: reply freely only inside the 24-hour window after someone messages you, use an approved template outside it, only message people who opted in, and honour STOP immediately.
 - There are no timers here, so nothing can be "sent at 9am". Send when something happens (an order, a booking, a reply) or show it when the person next opens the app.
 - Keep every message and its status in the database so the owner can see what was sent, to whom, and whether it arrived.
-- Setting up templates and a test number is fiddly: if your tool supports MCP, Meta's WhatsApp Business MCP server can do that setup for you. It is a build-time convenience only — the deployed app just calls the Cloud API.
+- Setting up templates and a test number is fiddly: it is done once in Meta's WhatsApp Business setup. The deployed app just calls the Cloud API.
 
 ---
 
