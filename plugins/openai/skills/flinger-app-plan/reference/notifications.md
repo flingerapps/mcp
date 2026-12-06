@@ -60,14 +60,14 @@ It defines `Flinger.push`:
 
 ## 2. From the app's server
 
-Flinger puts two variables in the app's environment as soon as its code mentions `/__flinger/push` or `FLINGER_PUSH_KEY`:
-`FLINGER_PUSH_URL` and `FLINGER_PUSH_KEY`. **Never list them in `.env.example`** — Flinger supplies them. Read them from the server,
-never the browser (the key sends as the app).
+Flinger puts two variables in the app's environment as soon as its code mentions `/__flinger/push`: the address to post to
+and a push key. Their exact names are in Flinger's live rules (GET https://go.flinger.ai/api/v1/capabilities?format=text, the notifications section); use them as given. **Never list them in `.env.example`** — Flinger supplies
+them. Read them from the server, never the browser (the key sends as the app).
 
 ```js
-await fetch(process.env.FLINGER_PUSH_URL, {
+await fetch(pushAddress, {                       // both from the environment, under the names in the live rules
   method: "POST",
-  headers: { "content-type": "application/json", authorization: `Bearer ${process.env.FLINGER_PUSH_KEY}` },
+  headers: { "content-type": "application/json", authorization: "Bearer " + pushKey },
   body: JSON.stringify({ title: "Order #42 is ready", body: "Come and get it while it's hot", url: "/orders/42",
                          tag: "order-42", user_ref: order.userId }),   // user_ref left out = everyone who said yes
 });
