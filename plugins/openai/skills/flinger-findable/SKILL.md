@@ -3,6 +3,13 @@ name: flinger-findable
 description: Make a claimed Flinger app findable — by Google and by the AI assistants people now ask (ChatGPT, Claude, Perplexity). Adds robots.txt, sitemap.xml, llms.txt, structured data, an FAQ and local-search details, then re-flings the app. Use after somebody has claimed an app on Flinger, or when they ask to get their site on Google, show up in search or AI answers, do SEO, or "be found near me". Not for apps that are still unclaimed — Flinger hides those from search on purpose.
 ---
 
+> **Plugin edition.** This copy has no `scripts/` folder, so wherever the text below says to run a script, use Flinger's
+> connector tools instead: `deploy` in place of `fling.py` (send every file of the app; to change an app they already have,
+> pass its `name`), `status` to check an app, `download` to pick up an existing app's code, `delete_app` to delete one.
+> Skip `--probe`, `sync.py` and `contract.py` and read `reference/contract.md` for the rules. Skip `check.py` and
+> `check_findable.py` and go through the "Before you finish" list in `reference/contract.md` by hand. Ignore `--sign-in`,
+> `--key` and `--account`: the person is already signed in to Flinger through the connector.
+
 # Make it findable
 
 An app built with `flinger-app-plan` goes live with share previews (title, description, og:image) but

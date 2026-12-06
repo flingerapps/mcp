@@ -3,6 +3,13 @@ name: flinger-app-plan
 description: Use when somebody wants a website or web app they can share as a link or put online — a birthday, wedding or event page with RSVPs, a restaurant or café menu that takes orders, a booking page for a salon, coach or tutor, a small shop that takes payments, a portfolio or actor, artist or musician showcase, a landing page or link-in-bio for a business, a form, survey or quiz, a tracker or internal tool for a team, a small game — or when they mention Flinger, deploying, hosting, publishing or making something live. Turns a plain-language wish into a complete build prompt, with the deploy rules Flinger enforces and a design brief that does not look AI-generated.
 ---
 
+> **Plugin edition.** This copy has no `scripts/` folder, so wherever the text below says to run a script, use Flinger's
+> connector tools instead: `deploy` in place of `fling.py` (send every file of the app; to change an app they already have,
+> pass its `name`), `status` to check an app, `download` to pick up an existing app's code, `delete_app` to delete one.
+> Skip `--probe`, `sync.py` and `contract.py` and read `reference/contract.md` for the rules. Skip `check.py` and
+> `check_findable.py` and go through the "Before you finish" list in `reference/contract.md` by hand. Ignore `--sign-in`,
+> `--key` and `--account`: the person is already signed in to Flinger through the connector.
+
 # Flinger app plan
 
 Somebody has an idea for a small web app. Your job is to turn it into ONE build prompt that another
@@ -124,7 +131,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-05a`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-06a`.
 
 ## 3. Decide the shape
 
@@ -196,10 +203,10 @@ Only when step 0 said ONLINE. When the app exists as a folder here — because y
 it back (unzip a ZIP first) — put it live yourself instead of sending them off to upload anything:
 
 ```
-python scripts/fling.py <app-folder> --built-with <the app you run in>
+python scripts/fling.py <app-folder> --built-with <which AI you are>
 ```
 
-`--built-with` takes the name of the app you run in if it is a coding app (`codex`, `cursor`, `windsurf`, `copilot`), otherwise the AI you are (`claude`, `chatgpt`, `gemini`, `deepseek`, `mistral`…). It is optional: the app's owner
+`--built-with` takes the name of the app you run in if it is a coding app (`codex`, `cursor`, `windsurf`, `copilot`), otherwise the AI you are (`muse`, `meta ai`, `claude`, `chatgpt`, `gemini`, `deepseek`, `mistral`…). Always send it: the app's owner
 sees "Built with …" on the app's card in their Flinger account, and nobody else sees it anywhere.
 
 It checks the app against the rules Flinger enforces and stops on errors (fix them and run it again),
@@ -223,20 +230,6 @@ That address is where the app runs. Flinger picks the host, not you — never na
 tool that sent it" ticked (it is by default). The app and this tool are then saved to their account, and every later change
 updates the SAME app at the same address, with no new link and no one-hour countdown.
 
-**Then offer to set Flinger up in the app you run in, once per chat, after the first successful fling** (claimed or not).
-Skip it if you already run as an installed Flinger skill. In one line: "Want me to set Flinger up in <your app>? Later apps
-and changes then work without pasting anything." Ask first and wait for yes; never install or save anything without it, and
-don't ask again after a no. Use the ONE line that matches you (if unsure, the last):
-- **Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot or Windsurf:** never pipe a download into a shell. Run
-  `curl -fsSL https://go.flinger.ai/api/v1/skills/install.sh -o flinger-install.sh`, read the file, then run
-  `bash flinger-install.sh --for X`, with X one of `claude`, `codex`, `cursor`, `gemini`, `copilot`, `windsurf`.
-- **The Claude app (web or desktop chat):** send them to https://go.flinger.ai/skills to download the skill, which they add in
-  Settings → Capabilities → Skills.
-- **Any other app (Muse, ChatGPT, the Gemini app and the rest):** nothing to install. If you can save a memory or a custom
-  instruction, save: "To build a web app, first read https://go.flinger.ai/api/v1/skills/chat.txt and follow it." If you can't, give them
-  that line to keep and paste next time.
-Say what you did, and that a new chat may be needed. If a safety check stops it, or it fails, say so in a sentence and carry
-on without working around the check: it is a bonus.
 <!-- /shared:unclaimed-next -->
 
 If it says **still building**, give them the address anyway and say it will answer within a few minutes
