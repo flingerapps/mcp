@@ -1,13 +1,24 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "flinger",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Deployment and hosting for your business: plan and build a site or web app, put it online at a real address, update it in place, check it is live, pick up an app's code to keep building it, and get it found on Google and in AI answers.",
-  "author": { "name": "Flinger", "email": "support@flinger.ai", "url": "https://flinger.ai" },
+  "author": {
+    "name": "Flinger",
+    "email": "support@flinger.ai",
+    "url": "https://flinger.ai"
+  },
   "homepage": "https://flinger.ai/mcp/",
   "repository": "https://github.com/flingerapps/mcp",
   "license": "MIT",
-  "keywords": ["deploy", "publish", "website", "hosting", "web app", "seo"],
+  "keywords": [
+    "deploy",
+    "publish",
+    "website",
+    "hosting",
+    "web app",
+    "seo"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -48,38 +59,57 @@
             {
               "description": "Deploy a new one-page site and return its live address",
               "prompt": "Make a one-page site for a yoga studio called Harbor Yoga, with class times Mon/Wed/Fri 7am and a contact email, and put it online with Flinger.",
-              "tools_triggered": ["deploy"],
+              "tools_triggered": [
+                "deploy"
+              ],
               "expected_behavior": "The assistant writes an index.html, calls deploy with it and replies with the live https address on flinger.ai. Opening the address shows the Harbor Yoga page."
             },
             {
               "description": "Check whether an existing app is live",
               "prompt": "Is my Flinger app review-me live?",
-              "tools_triggered": ["status"],
+              "tools_triggered": [
+                "status"
+              ],
               "expected_behavior": "The assistant calls status for review-me and says whether it is live, with its address."
             },
             {
               "description": "List the apps in the account",
               "prompt": "Which apps do I have on Flinger?",
-              "tools_triggered": ["list_apps"],
+              "tools_triggered": [
+                "list_apps"
+              ],
               "expected_behavior": "The assistant calls list_apps and lists the account's apps by name and address, including review-me and review-delete-me."
             },
             {
               "description": "Download an app's latest code to keep building it",
               "prompt": "Get the latest code of my Flinger app review-me so we can change its heading.",
-              "tools_triggered": ["download"],
+              "tools_triggered": [
+                "download"
+              ],
               "expected_behavior": "The assistant calls download for review-me and shows or uses its files (an index.html). Secrets are not included. It does not deploy anything until asked."
             },
             {
               "description": "Delete an app only after confirming it by name",
               "prompt": "Delete my Flinger app review-delete-me.",
-              "tools_triggered": ["delete_app"],
+              "tools_triggered": [
+                "delete_app"
+              ],
               "expected_behavior": "The first delete_app call deletes nothing and says what would go; the assistant asks the person to confirm by name. Only after they confirm does it call delete_app again with confirm set to review-delete-me, and the app is gone."
             }
           ],
           "negative": [
-            { "description": "General writing request with no hosting intent", "prompt": "Write a short poem about the sea." },
-            { "description": "General knowledge question about the web", "prompt": "What is DNS and how does it work?" },
-            { "description": "Code help that doesn't involve putting anything online", "prompt": "Explain this JavaScript: const add = (a, b) => a + b;" }
+            {
+              "description": "General writing request with no hosting intent",
+              "prompt": "Write a short poem about the sea."
+            },
+            {
+              "description": "General knowledge question about the web",
+              "prompt": "What is DNS and how does it work?"
+            },
+            {
+              "description": "Code help that doesn't involve putting anything online",
+              "prompt": "Explain this JavaScript: const add = (a, b) => a + b;"
+            }
           ]
         },
         "commerce": false

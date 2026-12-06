@@ -1,15 +1,24 @@
 {
   "name": "flinger",
   "displayName": "Flinger",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Deployment and hosting for your business, from Claude: plan and build a site or web app, put it online at a real address, update it in place, check it is live, pick up an app's code to keep building it, and get it found on Google and in AI answers.",
-  "author": { "name": "Flinger", "email": "support@flinger.ai", "url": "https://flinger.ai" },
+  "author": {
+    "name": "Flinger",
+    "email": "support@flinger.ai",
+    "url": "https://flinger.ai"
+  },
   "homepage": "https://flinger.ai/mcp/",
   "repository": "https://github.com/flingerapps/mcp",
   "license": "MIT",
-  "keywords": ["deploy", "publish", "website", "hosting", "web app", "seo"],
-  "icon": "./.claude-plugin/icon.png",
-  "documentationUrl": "https://flinger.ai/mcp/",
+  "keywords": [
+    "deploy",
+    "publish",
+    "website",
+    "hosting",
+    "web app",
+    "seo"
+  ],
   "supportUrl": "https://flinger.ai/support/",
   "privacyPolicyUrl": "https://flinger.ai/policy/",
   "termsOfServiceUrl": "https://flinger.ai/terms/"
