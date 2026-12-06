@@ -185,6 +185,7 @@ export function llmsTxt(opts: HttpOptions): string {
     "",
     "## Connect",
     "",
+    "- [Flinger in the Claude directory](https://claude.ai/directory/connectors/flinger): add the connector to Claude with one click.",
     `- [Connector setup](${origin}/): the endpoint, sign-in addresses, scopes and listing text, for filling in a connector form.`,
     "- [MCP server guide](https://flinger.ai/mcp/): setup for each AI app, signing in, and what gets uploaded.",
     "- [Source on GitHub](https://github.com/flingerapps/mcp): MIT licensed.",

@@ -120,7 +120,7 @@ Use it if it can start a local (stdio) server: the command is `npx` and the argu
 
 ### Chats in a browser
 
-**Claude in the browser:** add Flinger as a connector. In Settings → Connectors, choose **Add custom connector**, paste `https://mcp.flinger.ai/mcp` and sign in to Flinger once. Any other app that adds an MCP server by its address works the same way; [mcp.flinger.ai](https://mcp.flinger.ai) lists everything a connector form asks for.
+**Claude in the browser:** add Flinger from the [Claude connector directory](https://claude.ai/directory/connectors/flinger) and sign in to Flinger once. Or, in Settings → Connectors, choose **Add custom connector**, paste `https://mcp.flinger.ai/mcp` and sign in to Flinger once. Any other app that adds an MCP server by its address works the same way; [mcp.flinger.ai](https://mcp.flinger.ai) lists everything a connector form asks for.
 
 In a browser chat that can't add a connector, copy **flinger.md** from [fling.md/install](https://fling.md/install) and paste it into the chat.
 

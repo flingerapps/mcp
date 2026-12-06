@@ -35,6 +35,10 @@ connect it under the plugin's Connectors tab.
 When you ask for a deploy, Claude sends the app's files (text, images and fonts) to Flinger at go.flinger.ai. Keep secrets
 out of the files: Flinger stores an app's keys separately, encrypted, and never sends them back.
 
+The skills also talk to Flinger at go.flinger.ai, which is the same service as the connector under another address:
+they read Flinger's current deploy rules there, and, when Claude writes an app, they can post the app's files to its
+checker (`/api/v1/preflight`) before a deploy. Nothing is sent to any other service.
+
 The connector can't buy domains, make payments or claim an app for anyone. Those stay with you.
 
 ## Running the server on your computer instead
