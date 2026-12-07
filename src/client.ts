@@ -3,7 +3,7 @@
 // sentences a model can act on.
 
 export const DEFAULT_API = "https://go.flinger.ai/api"; // production. Never bake a staging address in here.
-export const VERSION = "0.2.10";
+export const VERSION = "0.2.11";
 
 /** Where this tool's agent key is kept between runs, so signing in (or claiming an app) is remembered. */
 export interface KeyStore {
