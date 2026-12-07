@@ -130,7 +130,8 @@ export function setupPage(opts: HttpOptions): string {
     "## Connect",
     "",
     `- MCP endpoint (Streamable HTTP): ${r.resource}`,
-    "- Auth: OAuth 2.0 authorization code with PKCE (S256). The person signs in to Flinger once and taps Approve.",
+    `- Claude Code: \`claude mcp add --transport http flinger ${r.resource}\`, then sign in from \`/mcp\`.`,
+    "- Auth: OAuth 2.0 authorization code with PKCE (S256). The person signs in to Flinger once and taps Approve. No key to copy.",
     `- Authorize: ${a.authorization_endpoint}`,
     `- Token: ${a.token_endpoint}`,
     `- Client registration (RFC 7591, public client, no secret): ${a.registration_endpoint}`,
@@ -149,7 +150,7 @@ export function setupPage(opts: HttpOptions): string {
 
 // one list for the setup page and llms.txt, so the two never disagree about what the connector can do
 const TOOL_LINES = [
-  "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region, and new (true when the person chose a separate app over updating one). Returns the address and app id.",
+  "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region, new (true when the person chose a separate app over updating one) and always_on (true when Flinger asked whether to run it as an always-on app and the person said yes). Returns the address and app id.",
   "- status (read-only): is one app live, building or failed. Input: app (name, address or id).",
   "- list_apps (read-only): every app in the account, with ids.",
   "- account (read-only): the account's plan, limits and usage.",
@@ -170,11 +171,23 @@ export function llmsTxt(opts: HttpOptions): string {
     `> Flinger's remote MCP server at ${r.resource} lets an AI assistant put the websites and web apps it builds online, ` +
       "in the person's own Flinger account, and hand back the live address.",
     "",
-    "Add it as a custom connector (Streamable HTTP) in any AI app that connects to an MCP server by URL. The person signs in " +
-      "to Flinger once (OAuth with PKCE and dynamic client registration, so there is nothing to copy) and can revoke access " +
-      "any time in Flinger → Settings → Connected tools. Clients without OAuth can send a Flinger account key as " +
-      "`Authorization: Bearer <key>`. For AI apps that start local servers instead, the same server is on npm: " +
-      "`npx -y flinger-mcp@latest`.",
+    "Add it as a connector (Streamable HTTP) in any AI app that connects to an MCP server by URL. No API key is needed: " +
+      "the person signs in to Flinger once with OAuth (PKCE and dynamic client registration, so there is nothing to copy " +
+      "or paste) and can revoke access any time in Flinger → Settings → Connected tools. For AI apps that start local " +
+      "servers instead, the same server is on npm (`npx -y flinger-mcp@latest`); its `sign_in` tool gives the person a " +
+      "link to approve, again with no key.",
+    "",
+    "## Add it to Claude",
+    "",
+    "When the person asks to connect Flinger (\"connect Flinger\", \"add the Flinger MCP\", \"connect mcp.flinger.ai\"):",
+    "",
+    `- Claude Code: run \`claude mcp add --transport http flinger ${r.resource}\` (add \`--scope user\` to have it in ` +
+      "every project). Then the person runs `/mcp`, picks flinger and signs in to Flinger in the browser.",
+    "- Claude on the web, desktop and mobile: add Flinger from the [Claude directory](https://claude.ai/directory/connectors/flinger), " +
+      `or Settings → Connectors → Add custom connector with the URL ${r.resource}, then sign in to Flinger once. ` +
+      "Claude can't add a connector by itself here; the person clicks Connect.",
+    "- Claude Code plugin (connector plus Flinger's skills): `/plugin marketplace add flingerapps/mcp`, then " +
+      "`/plugin install flinger@flinger`.",
     "",
     "## Tools",
     "",

@@ -296,3 +296,19 @@ test("Flinger's update-or-new question says how to answer each way, and new: tru
   assert.ok(!made.isError, made.text);
   assert.equal(bodies[1].new, true);
 });
+
+test("the always-on question goes to the person, and their yes is sent as always_on", async () => {
+  const m = mock([
+    () => ({ body: { ok: false, action: "need_always_on_choice", reply: "**shop** would be an always-on app. Put it online as always-on?" } }),
+  ]);
+  const r = await tools.deploy(m.deps, { files: { a: "b" }, name: "shop" });
+  assert.ok(r.isError);
+  assert.match(r.text, /Nothing was deployed/);
+  assert.match(r.text, /always_on: true/);
+  assert.doesNotMatch(r.text, /with the `name` they choose/);
+
+  const m2 = mock([() => ({ body: { ok: true, fqdn: "shop.flinger.ai" } })]);
+  await tools.deploy(m2.deps, { files: { a: "b" }, name: "shop", always_on: true });
+  const post = m2.calls.find((c) => c.init.method === "POST")!;
+  assert.equal(JSON.parse(String(post.init.body)).always_on, true);
+});

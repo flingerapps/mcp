@@ -84,6 +84,7 @@ export interface DeployArgs {
   name?: string;
   region?: string;
   new?: boolean; // the person's answer to "update it, or a new app?": a separate app
+  always_on?: boolean; // the person's yes to "put it online as an always-on app?"
   session_url?: string; // this chat's own address, only when the AI can see it; Flinger keeps only a known AI tool's https address
 }
 
@@ -137,6 +138,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       body: {
         files: got.files, name, region: a.region, built_with: builtWith(d.host),
         ...(a.new ? { new: true } : {}),
+        ...(a.always_on ? { always_on: true } : {}),
         ...(a.session_url?.startsWith("https://") ? { session_url: a.session_url.trim().slice(0, 500) } : {}),
         ...(c.key ? { flinger_key: c.key } : {}),
       },
@@ -154,6 +156,17 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
           `Nothing was deployed. Flinger asked: ${res.reply ?? "update the app it found, or make a new one?"}\n` +
           "Ask the person which they want, and don't choose for them. To UPDATE the app Flinger named, deploy again with " +
           "`name` set to that app's name. For a SEPARATE new app, deploy again with `new: true` (and the `name` they want).",
+        isError: true,
+      };
+    }
+    // Without this branch the generic one below said "deploy again with the name they choose": the yes was never sent,
+    // so Flinger asked again on every deploy and the person gave up on the connector (8 Dec).
+    if (res.action === "need_always_on_choice") {
+      return {
+        text:
+          `Nothing was deployed. Flinger asked: ${res.reply ?? "put it online as an always-on app?"}\n` +
+          "Put this question to the person in your own words, with the reasons, and don't choose for them. If they say yes, " +
+          "deploy again with the same files, `name` (and `new`, if you sent it) plus `always_on: true`. If they say no, change the app so it no longer needs a server running all the time, then deploy it again.",
         isError: true,
       };
     }

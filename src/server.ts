@@ -67,6 +67,10 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
         name: z.string().optional().describe("App name. The same name as an existing app updates it"),
         region: z.string().optional().describe("Data region; only when Flinger asks the person to choose"),
         new: z.boolean().optional().describe("true only when Flinger asked \"update it, or a new app?\" and the person chose a new app"),
+        always_on: z
+          .boolean()
+          .optional()
+          .describe("true only when Flinger asked whether to put it online as an always-on app and the person said yes"),
         session_url: z
           .string()
           .optional()
@@ -154,6 +158,10 @@ export function createServer(deps: tools.Deps): McpServer {
         name: z.string().optional().describe("App name (default: the folder's name). With a key, the same name updates that app"),
         region: z.string().optional().describe("Data region; only when Flinger asks the person to choose"),
         new: z.boolean().optional().describe("true only when Flinger asked \"update it, or a new app?\" and the person chose a new app"),
+        always_on: z
+          .boolean()
+          .optional()
+          .describe("true only when Flinger asked whether to put it online as an always-on app and the person said yes"),
         session_url: z
           .string()
           .optional()
