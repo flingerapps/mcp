@@ -44,6 +44,17 @@ test("deploy tells Flinger which AI app it came from", async () => {
   assert.equal(bodies[0].built_with, "claude-ai (MCP)");
 });
 
+test("deploy passes this chat's own address on, and drops one that isn't https", async () => {
+  const { host, bodies } = await connect("claude-ai");
+  const url = "https://claude.ai/chat/0b1c";
+  await host.callTool({ name: "deploy", arguments: { files: { "index.html": "x" }, session_url: url } });
+  await host.callTool({ name: "deploy", arguments: { files: { "index.html": "x" }, session_url: "javascript:alert(1)" } });
+  await host.callTool({ name: "deploy", arguments: { files: { "index.html": "x" } } });
+  assert.equal(bodies[0].session_url, url);
+  assert.equal("session_url" in bodies[1], false);
+  assert.equal("session_url" in bodies[2], false);
+});
+
 test("a very long host name is cut short", async () => {
   const { host, bodies } = await connect("x".repeat(200));
   await host.callTool({ name: "deploy", arguments: { files: { "index.html": "x" } } });

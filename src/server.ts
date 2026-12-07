@@ -67,6 +67,13 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
         name: z.string().optional().describe("App name. The same name as an existing app updates it"),
         region: z.string().optional().describe("Data region; only when Flinger asks the person to choose"),
         new: z.boolean().optional().describe("true only when Flinger asked \"update it, or a new app?\" and the person chose a new app"),
+        session_url: z
+          .string()
+          .optional()
+          .describe(
+            "The web address of THIS chat or session, ONLY if you can actually read it. The owner gets a link back here on " +
+              "their Flinger dashboard. Never guess, build or remember one; most chats can't see it, so leave it out",
+          ),
       },
       annotations: { ...CHANGES, idempotentHint: false },
     },
@@ -147,6 +154,13 @@ export function createServer(deps: tools.Deps): McpServer {
         name: z.string().optional().describe("App name (default: the folder's name). With a key, the same name updates that app"),
         region: z.string().optional().describe("Data region; only when Flinger asks the person to choose"),
         new: z.boolean().optional().describe("true only when Flinger asked \"update it, or a new app?\" and the person chose a new app"),
+        session_url: z
+          .string()
+          .optional()
+          .describe(
+            "The web address of THIS chat or session, ONLY if you can actually read it. The owner gets a link back here on " +
+              "their Flinger dashboard. Never guess, build or remember one; most chats can't see it, so leave it out",
+          ),
       },
       annotations: { ...CHANGES, idempotentHint: false },
     },

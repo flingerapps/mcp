@@ -84,6 +84,7 @@ export interface DeployArgs {
   name?: string;
   region?: string;
   new?: boolean; // the person's answer to "update it, or a new app?": a separate app
+  session_url?: string; // this chat's own address, only when the AI can see it; Flinger keeps only a known AI tool's https address
 }
 
 /**
@@ -136,6 +137,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       body: {
         files: got.files, name, region: a.region, built_with: builtWith(d.host),
         ...(a.new ? { new: true } : {}),
+        ...(a.session_url?.startsWith("https://") ? { session_url: a.session_url.trim().slice(0, 500) } : {}),
         ...(c.key ? { flinger_key: c.key } : {}),
       },
     });
