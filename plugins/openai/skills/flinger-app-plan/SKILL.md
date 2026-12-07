@@ -209,6 +209,10 @@ python scripts/fling.py <app-folder> --built-with <which AI you are>
 `--built-with` takes the name of the app you run in if it is a coding app (`codex`, `cursor`, `windsurf`, `copilot`), otherwise the AI you are (`muse`, `meta ai`, `claude`, `chatgpt`, `gemini`, `deepseek`, `mistral`…). Always send it: the app's owner
 sees "Built with …" on the app's card in their Flinger account, and nobody else sees it anywhere.
 
+If — and only if — you can actually see the web address of this chat or session (a cloud coding session that shows its own
+URL, say), add `--session-url <that address>`: the owner gets a link on the app's card back to this session to keep working.
+Never guess, build or remember one; most chats and every local terminal can't see it, so leave it out.
+
 It checks the app against the rules Flinger enforces and stops on errors (fix them and run it again),
 then uploads with **no account needed**. Flinger starts the deploy and the script waits for the host to
 finish building (up to 5 minutes; `--live-timeout` changes that), then prints the one line that matters:
