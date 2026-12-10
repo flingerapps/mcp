@@ -171,18 +171,24 @@ export function registerCards(server: McpServer, deps: tools.Deps, origin: strin
     "design_preview",
     {
       title: "Design preview",
-      description: "READ-ONLY. The picture, still or moving, of one look suggested by design_review, for its cards.",
+      description: "READ-ONLY. The picture of one look suggested by design_review. Before building the look the person picked, call this (without clip): it returns the picture and the exact HTML and CSS to copy.",
       inputSchema: {
         app: z.string().describe("App id"),
         look: z.string().describe("Look id from design_review"),
         clip: z.boolean().optional().describe("true for the animated version"),
       },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
-      _meta: { ui: { visibility: ["app"] }, "openai/widgetAccessible": true, "openai/visibility": "private" },
+      _meta: { ui: { visibility: ["model", "app"] }, "openai/widgetAccessible": true },
     },
     async (a) => {
       const r = await tools.designPreview(deps, a);
-      return { content: [{ type: "text" as const, text: r.text }], structuredContent: r.structured, isError: r.isError };
+      // the still also goes as an image the model can see, so it builds from the picture and not only from the words
+      const still = !a.clip ? /^data:(image\/[a-z]+);base64,(.+)$/.exec(String(r.structured?.image ?? "")) : null;
+      return {
+        content: [{ type: "text" as const, text: r.text }, ...(still ? [{ type: "image" as const, mimeType: still[1], data: still[2] }] : [])],
+        structuredContent: r.structured,
+        isError: r.isError,
+      };
     },
   );
 }

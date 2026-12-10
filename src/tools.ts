@@ -11,6 +11,7 @@ export interface ToolResult {
   text: string;
   isError?: boolean;
   structured?: Record<string, unknown>; // data for a UI to draw (design_review's cards)
+  images?: { name: string; mimeType: string; data: string }[]; // pictures the model sees (design_review's looks)
 }
 
 export interface Deps {
@@ -601,6 +602,27 @@ export function formatDesignReview(r: any, hosted?: boolean): string {
   return lines.join("\n");
 }
 
+// hosts cap how big one tool result may be (about 1 MB), so pictures stop here; design_preview gives any that didn't fit
+const IMAGE_BUDGET = 750_000;
+
+/** The picture of each look, to go inside the result: the model sees them without opening a link. A missing one is just left out. */
+async function lookPictures(d: Deps, tenantId: string, looks: any[]): Promise<NonNullable<ToolResult["images"]>> {
+  const pictures: NonNullable<ToolResult["images"]> = [];
+  let used = 0;
+  // one at a time: each is drawn in a real browser on Flinger's side
+  for (const o of looks) {
+    try {
+      const r = await d.client.request<any>("POST", `/v1/account/apps/${tenantId}/design-review/concept`, { query: { look: o.id } });
+      if (!r?.available || !r.image_b64 || used + r.image_b64.length > IMAGE_BUDGET) continue;
+      used += r.image_b64.length;
+      pictures.push({ name: o.name, mimeType: r.mime, data: r.image_b64 });
+    } catch {
+      // its words are still there
+    }
+  }
+  return pictures;
+}
+
 export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }): Promise<ToolResult> {
   try {
     const query = a.fresh ? { fresh: "true" } : undefined;
@@ -608,9 +630,16 @@ export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }
       const app = await resolveApp(d.client, a.app);
       const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query });
       const text = formatDesignReview(r, d.hosted);
-      if (!d.cards || !r?.available || !r.options?.length) return ok(text);
+      if (!r?.available || !r.options?.length) return ok(text);
+      const images = await lookPictures(d, app.tenant_id, r.options);
+      const seen = images.length
+        ? `\n\nPictures of ${images.map((i) => i.name).join(", ")} are attached below, so you can see them. Don't put image links or image markdown in your reply. ` +
+          "Say what each one looks like in a line, and that the pictures are in this Flinger result if they open it."
+        : "";
+      if (!d.cards) return { text: text + seen, images };
       return {
-        text: `${text}\n\nAlways name the looks in your reply and ask which they'd like.`,
+        text: `${text}${seen}\n\nAlways name the looks in your reply and ask which they'd like.`,
+        images,
         structured: {
           app: app.tenant_id,
           address: r.address ?? app.fqdn ?? app.name,
@@ -651,7 +680,10 @@ export async function designPreview(d: Deps, a: { app: string; look: string; cli
     const query: Record<string, string> = { look: a.look, ...(a.clip ? { clip: "true" } : {}) };
     const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review/concept`, { query });
     if (!r?.available || !r.image_b64) return { text: r?.why ?? "Pilot couldn't draw it just now.", isError: true };
-    return { text: "Preview ready.", structured: { look: a.look, image: `data:${r.mime};base64,${r.image_b64}` } };
+    const build = r.source
+      ? ` To build this look, copy this HTML and CSS exactly (styles, layout and animations), replacing only the sample content with the app's real content:\n\n${r.source}`
+      : "";
+    return { text: `Preview ready.${build}`, structured: { look: a.look, image: `data:${r.mime};base64,${r.image_b64}` } };
   } catch (e) {
     return fail(e);
   }

@@ -18,7 +18,13 @@ const LIMITS =
   " With `path`, text files, images and fonts are uploaded; video, audio, PDF and other binary files are not. " +
   "Limits: one deploy at a time per app.";
 const run = (r: tools.ToolResult) => ({
-  content: [{ type: "text" as const, text: r.text }],
+  content: [
+    { type: "text" as const, text: r.text },
+    ...(r.images ?? []).flatMap((i) => [
+      { type: "text" as const, text: `${i.name}:` },
+      { type: "image" as const, mimeType: i.mimeType, data: i.data },
+    ]),
+  ],
   isError: r.isError,
   ...(r.structured ? { structuredContent: r.structured } : {}),
 });
