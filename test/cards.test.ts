@@ -9,6 +9,8 @@ import { createServer } from "../src/server.js";
 async function connect(cards?: string) {
   const fetchImpl = (async (u: URL) => {
     const path = new URL(u).pathname;
+    if (new URL(u).searchParams.get("clip") === "true")
+      return new Response(JSON.stringify({ available: true, mime: "image/webp", image_b64: "BBBB" }));
     const body = path.endsWith("/v1/account/apps")
       ? { apps: [{ tenant_id: "t1", name: "gym", fqdn: "gym.flinger.ai", live: true }] }
       : path.endsWith("/design-review/concept")
@@ -50,6 +52,8 @@ test("design_preview returns the picture as a data URL", async () => {
   const host = await connect("https://mcp.test");
   const r: any = await host.callTool({ name: "design_preview", arguments: { app: "t1", look: "arcade" } });
   assert.equal(r.structuredContent.image, "data:image/jpeg;base64,AAAA");
+  const moving: any = await host.callTool({ name: "design_preview", arguments: { app: "t1", look: "arcade", clip: true } });
+  assert.equal(moving.structuredContent.image, "data:image/webp;base64,BBBB");
 });
 
 test("the page's script parses", () => {

@@ -6,7 +6,7 @@ import { z } from "zod";
 import * as tools from "./tools.js";
 
 // the address is also the host's cache key: change the number when the page changes
-export const CARDS_URI = "ui://flinger/design-looks-v1.html";
+export const CARDS_URI = "ui://flinger/design-looks-v3.html";
 const MIME = "text/html;profile=mcp-app";
 
 /** What `design_review` carries so the host draws the cards with its result. */
@@ -69,7 +69,7 @@ export const CARDS_HTML = `<!doctype html>
     title.textContent = "Scored " + data.score + " out of 100. Pick a new look:";
     title.hidden = false;
     document.getElementById("note").hidden = false;
-    var list = document.getElementById("looks"), queue = [];
+    var list = document.getElementById("looks"), queue = [], moving = [];
     data.looks.forEach(function (look) {
       var card = el("article"), shot = el("div", "Drawing preview…", "shot"), words = el("div", "", "words");
       var use = el("button", "Use this look");
@@ -86,10 +86,26 @@ export const CARDS_HTML = `<!doctype html>
       list.append(card);
       queue.push({ look: look, card: card, shot: shot });
     });
-    // one picture at a time: each is drawn in a real browser on Flinger's side
+    // after the stills, swap each for its moving version (an animated image); if that can't be made, the still stays
+    function animate() {
+      var item = moving.shift();
+      if (!item) return;
+      ask("tools/call", { name: "design_preview", arguments: { app: data.app, look: item.look.id, clip: true } })
+        .then(function (r) {
+          var src = r && r.structuredContent && r.structuredContent.image;
+          if (src && src.indexOf("data:image/") === 0 && item.img) item.img.src = src;
+        })
+        .catch(function () {})
+        .then(animate);
+    }
+    // one at a time: each is drawn in a real browser on Flinger's side
     (function next() {
       var item = queue.shift();
-      if (!item) return;
+      if (!item) {
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) animate();
+        return;
+      }
+      moving.push(item);
       ask("tools/call", { name: "design_preview", arguments: { app: data.app, look: item.look.id } })
         .then(function (r) {
           var src = r && r.structuredContent && r.structuredContent.image;
@@ -100,6 +116,7 @@ export const CARDS_HTML = `<!doctype html>
           img.tabIndex = 0;
           img.onclick = function () { item.card.classList.toggle("big"); };
           img.onkeydown = function (e) { if (e.key === "Enter") img.onclick(); };
+          item.img = img;
           item.shot.textContent = "";
           item.shot.classList.add("ready");
           item.shot.append(img);
@@ -154,8 +171,12 @@ export function registerCards(server: McpServer, deps: tools.Deps, origin: strin
     "design_preview",
     {
       title: "Design preview",
-      description: "READ-ONLY. The picture of one look suggested by design_review, for its cards.",
-      inputSchema: { app: z.string().describe("App id"), look: z.string().describe("Look id from design_review") },
+      description: "READ-ONLY. The picture, still or moving, of one look suggested by design_review, for its cards.",
+      inputSchema: {
+        app: z.string().describe("App id"),
+        look: z.string().describe("Look id from design_review"),
+        clip: z.boolean().optional().describe("true for the animated version"),
+      },
       annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
       _meta: { ui: { visibility: ["app"] }, "openai/widgetAccessible": true, "openai/visibility": "private" },
     },

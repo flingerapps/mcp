@@ -241,7 +241,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
     const broke = status.failed || status.state === "ROLLED_BACK";
     // said here because an instruction read before building is forgotten by now. Not for a hosted unclaimed app: it can't be reviewed.
     if (!broke && !(d.hosted && res.claim_url))
-      lines.push("First give the person the link. Then, once it is live, call `design_review` for this app, show them the score and the other looks, and ask which they'd like.");
+      lines.push("First give the person the link. Then, once it is live, call `design_review` for this app and tell them what it says. If it lists other looks, ask which they'd like; if it lists only small improvements, keep the current look and offer just those.");
     return { text: lines.join("\n"), isError: broke };
   } catch (e) {
     return fail(e);
@@ -610,7 +610,7 @@ export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }
       const text = formatDesignReview(r, d.hosted);
       if (!d.cards || !r?.available || !r.options?.length) return ok(text);
       return {
-        text: `${text}\n\nThe person may see these looks as picture cards. If so, don't list them again; just ask which they'd like.`,
+        text: `${text}\n\nAlways name the looks in your reply and ask which they'd like.`,
         structured: {
           app: app.tenant_id,
           address: r.address ?? app.fqdn ?? app.name,
@@ -643,12 +643,13 @@ export async function designGuide(d: Deps, a: { runtime?: string }): Promise<Too
   }
 }
 
-/** The picture of one suggested look, as a data: URL the cards can show. */
-export async function designPreview(d: Deps, a: { app: string; look: string }): Promise<ToolResult> {
+/** The picture of one suggested look, or with `clip` an animated image of it, as a data: URL the cards can show. */
+export async function designPreview(d: Deps, a: { app: string; look: string; clip?: boolean }): Promise<ToolResult> {
   try {
     if (!d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
     const app = await resolveApp(d.client, a.app);
-    const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review/concept`, { query: { look: a.look } });
+    const query: Record<string, string> = { look: a.look, ...(a.clip ? { clip: "true" } : {}) };
+    const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review/concept`, { query });
     if (!r?.available || !r.image_b64) return { text: r?.why ?? "Pilot couldn't draw it just now.", isError: true };
     return { text: "Preview ready.", structured: { look: a.look, image: `data:${r.mime};base64,${r.image_b64}` } };
   } catch (e) {
