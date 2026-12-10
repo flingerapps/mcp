@@ -33,6 +33,7 @@ test("without cards the tools are as they were", async () => {
   assert.equal(tools.find((t) => t.name === "design_review")?._meta, undefined);
   const r: any = await host.callTool({ name: "design_review", arguments: { app: "gym" } });
   assert.equal(r.structuredContent, undefined);
+  assert.deepEqual(r.content.slice(1), [{ type: "text", text: "Arcade:" }, { type: "image", mimeType: "image/jpeg", data: "AAAA" }]); // the model sees it
 });
 
 test("with cards, design_review carries the looks and points at the page", async () => {
@@ -43,10 +44,11 @@ test("with cards, design_review carries the looks and points at the page", async
   const r: any = await host.callTool({ name: "design_review", arguments: { app: "gym" } });
   assert.deepEqual(r.structuredContent, { app: "t1", address: "gym.flinger.ai", score: 71, looks: [{ id: "arcade", name: "Arcade", feels: "dark" }] });
   assert.match(r.content[0].text, /Arcade/); // a host that draws no cards still gets the list
-  assert.deepEqual(r.content.slice(1), [{ type: "text", text: "Arcade:" }, { type: "image", mimeType: "image/jpeg", data: "AAAA" }]); // and the model sees it
+  assert.equal(r.content.length, 1); // no pictures here: a big result stops the cards loading
   const page: any = await host.readResource({ uri: CARDS_URI });
   assert.equal(page.contents[0].mimeType, "text/html;profile=mcp-app");
-  assert.equal(page.contents[0]._meta.ui.domain, "https://mcp.test");
+  assert.equal(page.contents[0]._meta.ui.domain, undefined); // Claude refuses to draw a domain that isn't its own
+  assert.equal(page.contents[0]._meta["openai/widgetDomain"], "https://mcp.test");
 });
 
 test("design_preview returns the picture as a data URL", async () => {

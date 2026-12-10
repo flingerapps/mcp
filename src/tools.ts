@@ -631,15 +631,16 @@ export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }
       const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query });
       const text = formatDesignReview(r, d.hosted);
       if (!r?.available || !r.options?.length) return ok(text);
-      const images = await lookPictures(d, app.tenant_id, r.options);
-      const seen = images.length
-        ? `\n\nPictures of ${images.map((i) => i.name).join(", ")} are attached below, so you can see them. Don't put image links or image markdown in your reply. ` +
-          "Say what each one looks like in a line, and that the pictures are in this Flinger result if they open it."
-        : "";
-      if (!d.cards) return { text: text + seen, images };
+      const watch = "Name each look in a line with its plain Watch link if it has one (a link, never image markdown), and ask which they'd like.";
+      if (!d.cards) {
+        const images = await lookPictures(d, app.tenant_id, r.options);
+        const seen = images.length ? `\n\nPictures of ${images.map((i) => i.name).join(", ")} are attached below for you to look at.` : "";
+        return { text: `${text}${seen}\n\n${watch}`, images };
+      }
+      // no pictures in this result: past about 150,000 characters Claude files it away and the cards never load.
+      // The cards fetch each look themselves (design_preview).
       return {
-        text: `${text}${seen}\n\nAlways name the looks in your reply and ask which they'd like.`,
-        images,
+        text: `${text}\n\nThe looks play as cards under this reply. ${watch}`,
         structured: {
           app: app.tenant_id,
           address: r.address ?? app.fqdn ?? app.name,

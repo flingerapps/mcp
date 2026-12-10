@@ -6,7 +6,7 @@ import { z } from "zod";
 import * as tools from "./tools.js";
 
 // the address is also the host's cache key: change the number when the page changes
-export const CARDS_URI = "ui://flinger/design-looks-v3.html";
+export const CARDS_URI = "ui://flinger/design-looks-v4.html";
 const MIME = "text/html;profile=mcp-app";
 
 /** What `design_review` carries so the host draws the cards with its result. */
@@ -162,7 +162,9 @@ export function registerCards(server: McpServer, deps: tools.Deps, origin: strin
         mimeType: MIME,
         text: CARDS_HTML,
         // loads nothing from anywhere: pictures arrive as data: URLs through the host
-        _meta: { ui: { prefersBorder: false, domain: origin, csp: { connectDomains: [], resourceDomains: [] } } },
+        // no `ui.domain`: Claude only accepts its own <hash>.claudemcpcontent.com there and draws nothing for anything else.
+        // ChatGPT reads its own key.
+        _meta: { ui: { prefersBorder: false, csp: { connectDomains: [], resourceDomains: [] } }, "openai/widgetDomain": origin },
       },
     ],
   }));
