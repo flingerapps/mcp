@@ -37,6 +37,8 @@ export interface HttpOptions {
   // OpenAI's plugin portal proves we own this host by fetching /.well-known/openai-apps-challenge (OPENAI_APPS_CHALLENGE).
   // Empty (the default) = that address is a 404.
   openaiChallenge?: string;
+  // Muse's proof of the same: GET /.well-known/muse-challenge/<token> answers "muse-challenge=<token>". Empty = 404.
+  museChallenge?: string;
   // Show design_review's looks as picture cards in the chat. The server turns this on unless DESIGN_CARDS=0.
   designCards?: boolean;
 }
@@ -246,6 +248,11 @@ export function createHandler(opts: HttpOptions = {}) {
       if (!token) return json(res, 404, { error: "Not found." });
       res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
       return void res.end(token);
+    }
+    const muse = (opts.museChallenge ?? "").trim();
+    if (muse && path === `/.well-known/muse-challenge/${muse}` && req.method === "GET") {
+      res.writeHead(200, { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" });
+      return void res.end(`muse-challenge=${muse}`);
     }
     if (path === "/" && req.method === "GET") {
       res.writeHead(200, { "content-type": "text/markdown; charset=utf-8", "cache-control": "public, max-age=300" });

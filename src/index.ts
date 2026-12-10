@@ -11,6 +11,8 @@ if (process.argv.includes("--http")) {
   await startHttp(port, { apiBase: process.env.FLINGER_API, publicUrl: process.env.PUBLIC_URL,
     publicDiscoveryAgents: (process.env.PUBLIC_DISCOVERY_AGENTS ?? "").split(",").filter((a) => a.trim()),
     openaiChallenge: process.env.OPENAI_APPS_CHALLENGE,
+    // public by design (anyone can fetch it), so it lives here; MUSE_CHALLENGE replaces it if Muse issues a new one
+    museChallenge: process.env.MUSE_CHALLENGE ?? "a146d9a38c237615c2f7e57f582c93e6abec4544980256993aa08e3e231a0815",
     designCards: !/^(0|false|no|off)$/i.test((process.env.DESIGN_CARDS ?? "").trim()), // on unless switched off
     log: (l) => console.error(l) });
   console.error(`flinger-mcp listening on :${port}/mcp`);
