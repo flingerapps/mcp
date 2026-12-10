@@ -242,7 +242,8 @@ folders are generated: run `python3 scripts/build_plugins.py` in the Flinger rep
 `claude plugin validate ./plugins/claude --strict` and `claude plugin validate .`.
 
 The hosted server reads `OPENAI_APPS_CHALLENGE` (OpenAI's domain-verification token, served at
-`/.well-known/openai-apps-challenge`) and `PUBLIC_DISCOVERY_AGENTS`.
+`/.well-known/openai-apps-challenge`), `PUBLIC_DISCOVERY_AGENTS` and `DESIGN_CARDS` (`design_review`'s looks show as picture
+cards in the chat; `0` turns that off).
 
 ## Privacy and security
 

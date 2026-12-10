@@ -37,6 +37,8 @@ export interface HttpOptions {
   // OpenAI's plugin portal proves we own this host by fetching /.well-known/openai-apps-challenge (OPENAI_APPS_CHALLENGE).
   // Empty (the default) = that address is a 404.
   openaiChallenge?: string;
+  // Show design_review's looks as picture cards in the chat. The server turns this on unless DESIGN_CARDS=0.
+  designCards?: boolean;
 }
 
 // what an indexer needs to describe the server; none of it touches an account
@@ -312,7 +314,8 @@ export function createHandler(opts: HttpOptions = {}) {
   };
 
   async function answer(req: IncomingMessage, res: ServerResponse, body: unknown, client: FlingerClient): Promise<void> {
-    const server = createServer({ client, hosted: true, waitSeconds: opts.waitSeconds ?? 45 });
+    const cards = opts.designCards ? (opts.publicUrl || "https://mcp.flinger.ai").replace(/\/+$/, "") : undefined;
+    const server = createServer({ client, hosted: true, waitSeconds: opts.waitSeconds ?? 45, cards });
     const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
     res.on("close", () => {
       void transport.close();

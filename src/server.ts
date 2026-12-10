@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import { VERSION } from "./client.js";
 import * as tools from "./tools.js";
+import { CARDS_TOOL_META, registerCards } from "./cards.js";
 
 const INSTRUCTIONS =
   "Flinger puts websites and web apps online. Use `deploy` when the person asks to publish, host, deploy, share " +
@@ -16,7 +17,11 @@ const INSTRUCTIONS =
 const LIMITS =
   " With `path`, text files, images and fonts are uploaded; video, audio, PDF and other binary files are not. " +
   "Limits: one deploy at a time per app.";
-const run = (r: tools.ToolResult) => ({ content: [{ type: "text" as const, text: r.text }], isError: r.isError });
+const run = (r: tools.ToolResult) => ({
+  content: [{ type: "text" as const, text: r.text }],
+  isError: r.isError,
+  ...(r.structured ? { structuredContent: r.structured } : {}),
+});
 
 // Hints hosts use to decide what to ask the person about. Every tool talks to Flinger over the network.
 const READS = { readOnlyHint: true, destructiveHint: false, openWorldHint: true };
@@ -165,9 +170,11 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
         fresh: z.boolean().optional().describe("true to scan again instead of returning the last result"),
       },
       annotations: READS,
+      ...(deps.cards ? { _meta: CARDS_TOOL_META } : {}),
     },
     async (a) => run(await tools.designReview(deps, a)),
   );
+  if (deps.cards) registerCards(server, deps, deps.cards);
 
   registerDelete(server, deps);
 

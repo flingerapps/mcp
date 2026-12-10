@@ -10,6 +10,7 @@ import { address, summarize, type AppStatus } from "./summary.js";
 export interface ToolResult {
   text: string;
   isError?: boolean;
+  structured?: Record<string, unknown>; // data for a UI to draw (design_review's cards)
 }
 
 export interface Deps {
@@ -19,6 +20,7 @@ export interface Deps {
   keyTools?: boolean; // whether set_keys is offered, so replies only name tools that exist
   host?: string; // the AI app's own name, as it introduced itself over MCP
   hosted?: boolean; // served over HTTP: the key comes with each request, and there is no disk to read or remember
+  cards?: string; // hosted only: show design_review's looks as picture cards; the value is this server's public address
 }
 
 const NO_KEY_HOSTED =
@@ -604,7 +606,18 @@ export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }
     const query = a.fresh ? { fresh: "true" } : undefined;
     if (a.app && d.client.mayHaveAccount) {
       const app = await resolveApp(d.client, a.app);
-      return ok(formatDesignReview(await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query }), d.hosted));
+      const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query });
+      const text = formatDesignReview(r, d.hosted);
+      if (!d.cards || !r?.available || !r.options?.length) return ok(text);
+      return {
+        text: `${text}\n\nThe person may see these looks as picture cards. If so, don't list them again; just ask which they'd like.`,
+        structured: {
+          app: app.tenant_id,
+          address: r.address ?? app.fqdn ?? app.name,
+          score: r.score,
+          looks: r.options.map((o: any) => ({ id: o.id, name: o.name, feels: o.feels })),
+        },
+      };
     }
     if (!d.hosted && lastClaim && (!a.app || !d.client.mayHaveAccount)) {
       const r = await d.client.request<any>("POST", `/v1/fling/${lastClaim.claim_id}/design-review`, { query, headers: { "x-poll-secret": lastClaim.poll_secret } });
@@ -625,6 +638,19 @@ export async function designGuide(d: Deps, a: { runtime?: string }): Promise<Too
   try {
     const r = await d.client.request<{ guide?: string }>("GET", "/v1/design/guide", { query: { format: "json", runtime: a.runtime ?? "static" } });
     return r.guide ? ok(r.guide) : { text: "Flinger has no design guide to give just now. Carry on, and call design_review once the app is live.", isError: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The picture of one suggested look, as a data: URL the cards can show. */
+export async function designPreview(d: Deps, a: { app: string; look: string }): Promise<ToolResult> {
+  try {
+    if (!d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
+    const app = await resolveApp(d.client, a.app);
+    const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review/concept`, { query: { look: a.look } });
+    if (!r?.available || !r.image_b64) return { text: r?.why ?? "Pilot couldn't draw it just now.", isError: true };
+    return { text: "Preview ready.", structured: { look: a.look, image: `data:${r.mime};base64,${r.image_b64}` } };
   } catch (e) {
     return fail(e);
   }
