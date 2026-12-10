@@ -50,10 +50,9 @@ const DESIGN_GUIDE_DESC =
   "design. Movement is suggested, never required, and a working tool stays calm. Needs no sign-in.";
 
 const DESIGN_DESC =
-  "READ-ONLY. Pilot, Flinger's own checker, opens the live app at a phone, tablet and desktop width, scores it out of 100, says what to " +
-  "fix and suggests other looks the person could choose, each with a prompt that changes the look and nothing else (2 looks on Free or " +
-  "unclaimed, 5 on Pro). Use it once an app is live, then show the person the looks and, if they pick one, apply its prompt and deploy " +
-  "again. It measures; it doesn't judge taste. If the reply has an upsell line, pass it on.";
+  "READ-ONLY. Checks the design of a live app: opens it at phone, tablet and desktop width, scores it out of 100, lists what to fix and " +
+  "suggests other visual styles. Use it once an app is live, or when the person asks how it looks. Nothing is changed; if the person " +
+  "picks a fix or a style, make the change and deploy again.";
 
 const HOSTED_INSTRUCTIONS =
   "Flinger puts websites and web apps online. Every tool acts on the Flinger account this connector is signed in to. " +
@@ -163,7 +162,7 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
       description: DESIGN_DESC,
       inputSchema: {
         app: z.string().optional().describe("App name, address or id. Leave out for the app just deployed without an account"),
-        fresh: z.boolean().optional().describe("true to scan again (Pro; at most once a minute)"),
+        fresh: z.boolean().optional().describe("true to scan again instead of returning the last result"),
       },
       annotations: READS,
     },
@@ -244,7 +243,7 @@ export function createServer(deps: tools.Deps): McpServer {
       description: DESIGN_DESC,
       inputSchema: {
         app: z.string().optional().describe("App name, address or id. Leave out for the app just deployed without an account"),
-        fresh: z.boolean().optional().describe("true to scan again (Pro; at most once a minute)"),
+        fresh: z.boolean().optional().describe("true to scan again instead of returning the last result"),
       },
       annotations: READS,
     },

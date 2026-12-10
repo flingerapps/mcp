@@ -329,6 +329,9 @@ test("design_review asks Pilot about an account app and hands over the looks and
   assert.match(r.text, /71 out of 100/);
   assert.match(r.text, /Notebook/);
   assert.match(r.text, /Move up to Pro/);
+  const hosted = await tools.designReview({ ...m.deps, hosted: true }, { app: "gym" });
+  assert.match(hosted.text, /Notebook/);
+  assert.doesNotMatch(hosted.text, /Move up to Pro/);
 });
 
 test("design_review with no app and no account says what to pass", async () => {

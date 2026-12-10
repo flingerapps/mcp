@@ -579,7 +579,7 @@ export { address };
 // (2 on Free or unclaimed, 5 on Pro). An unclaimed app is asked about with its claim and poll secret, kept from the last deploy.
 let lastClaim: { claim_id: string; poll_secret: string; name?: string } | undefined;
 
-export function formatDesignReview(r: any): string {
+export function formatDesignReview(r: any, hosted?: boolean): string {
   if (!r?.available) return `Pilot can't review this yet: ${r?.why ?? "try again in a minute"}.`;
   const lines: string[] = [`Pilot scored ${r.address ?? "the app"} ${r.score} out of 100 (grade ${r.grade}; technical health ${r.health ?? "?"}, craft ${r.craft ?? "?"}). ${r.summary ?? ""}`.trim()];
   const fixes = (r.findings ?? []).filter((f: any) => f.severity === "fix").slice(0, 6);
@@ -588,7 +588,8 @@ export function formatDesignReview(r: any): string {
     lines.push("", "Other looks the person could choose (each prompt changes the look and nothing else):");
     for (const o of r.options) lines.push(`- ${o.name}: ${o.feels}. ${o.why}`, `  Prompt: ${o.prompt}`);
   }
-  if (r.upsell) lines.push("", `Tell the person, in your own words: ${r.upsell}`);
+  // app directories (ChatGPT's) refuse upselling, so the hosted server leaves this line out
+  if (r.upsell && !hosted) lines.push("", `Tell the person, in your own words: ${r.upsell}`);
   if (r.cannot_see) lines.push("", `Pilot measures; it doesn't judge taste. It cannot see: ${r.cannot_see}`);
   return lines.join("\n");
 }
@@ -598,11 +599,11 @@ export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }
     const query = a.fresh ? { fresh: "true" } : undefined;
     if (a.app && d.client.mayHaveAccount) {
       const app = await resolveApp(d.client, a.app);
-      return ok(formatDesignReview(await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query })));
+      return ok(formatDesignReview(await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query }), d.hosted));
     }
     if (lastClaim && (!a.app || !d.client.mayHaveAccount)) {
       const r = await d.client.request<any>("POST", `/v1/fling/${lastClaim.claim_id}/design-review`, { query, headers: { "x-poll-secret": lastClaim.poll_secret } });
-      return ok(formatDesignReview(r));
+      return ok(formatDesignReview(r, d.hosted));
     }
     if (!d.client.mayHaveAccount) return { text: d.hosted ? NO_KEY_HOSTED : NO_KEY, isError: true };
     return { text: "Pass `app` (its name, address or id) to review it.", isError: true };
