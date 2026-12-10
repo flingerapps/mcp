@@ -1,7 +1,7 @@
 {
   "name": "flinger-mcp",
   "mcpName": "ai.flinger/mcp",
-  "version": "0.2.12",
+  "version": "0.2.14",
   "description": "Flinger MCP server: deployment and hosting for your business from your AI assistant. Put sites and web apps online at a real address, update them in place, check status and usage. Works with Claude, Cursor, VS Code, Codex and more.",
   "license": "MIT",
   "type": "module",

@@ -3,7 +3,7 @@
   "name": "ai.flinger/mcp",
   "title": "Flinger",
   "description": "Business hosting from your AI assistant: deploy sites and web apps, update them live, check status.",
-  "version": "0.2.12",
+  "version": "0.2.14",
   "websiteUrl": "https://go.flinger.ai",
   "repository": {
     "url": "https://github.com/flingerapps/mcp",
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "flinger-mcp",
-      "version": "0.2.12",
+      "version": "0.2.14",
       "transport": {
         "type": "stdio"
       },

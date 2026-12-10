@@ -144,7 +144,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       },
     });
     if (res.agent_key) c.agentKey = res.agent_key;
-    if (res.claim_id && res.poll_secret) lastClaim = { claim_id: res.claim_id, poll_secret: res.poll_secret, name };
+    if (!d.hosted && res.claim_id && res.poll_secret) lastClaim = { claim_id: res.claim_id, poll_secret: res.poll_secret, name };
 
     if (res.action === "need_region_choice") {
       const opts = (res.needs_region ?? []).map((r: any) => `- ${r.id}: ${r.label}${r.default ? " (default)" : ""} — ${r.detail}`).join("\n");
@@ -236,7 +236,11 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
     lines.push(...leftOut(got.skipped, d.keyTools));
     const id = res.tenant_id || old?.tenant_id;
     if (d.hosted && id) lines.push(`App id: ${id} (pass it to status to check this app).`);
-    return { text: lines.join("\n"), isError: status.failed || status.state === "ROLLED_BACK" };
+    const broke = status.failed || status.state === "ROLLED_BACK";
+    // said here because an instruction read before building is forgotten by now. Not for a hosted unclaimed app: it can't be reviewed.
+    if (!broke && !(d.hosted && res.claim_url))
+      lines.push("First give the person the link. Then, once it is live, call `design_review` for this app, show them the score and the other looks, and ask which they'd like.");
+    return { text: lines.join("\n"), isError: broke };
   } catch (e) {
     return fail(e);
   }
@@ -577,6 +581,7 @@ export { address };
 // ── design_review ─────────────────────────────────────────────────────────────────────────────────────────────
 // Pilot opens the live app at a phone, tablet and desktop width and answers with a score, what to fix and other looks to try
 // (2 on Free or unclaimed, 5 on Pro). An unclaimed app is asked about with its claim and poll secret, kept from the last deploy.
+// Never on the hosted server: one process serves everybody, so a remembered claim would be another person's app.
 let lastClaim: { claim_id: string; poll_secret: string; name?: string } | undefined;
 
 export function formatDesignReview(r: any, hosted?: boolean): string {
@@ -601,7 +606,7 @@ export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }
       const app = await resolveApp(d.client, a.app);
       return ok(formatDesignReview(await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query }), d.hosted));
     }
-    if (lastClaim && (!a.app || !d.client.mayHaveAccount)) {
+    if (!d.hosted && lastClaim && (!a.app || !d.client.mayHaveAccount)) {
       const r = await d.client.request<any>("POST", `/v1/fling/${lastClaim.claim_id}/design-review`, { query, headers: { "x-poll-secret": lastClaim.poll_secret } });
       return ok(formatDesignReview(r, d.hosted));
     }

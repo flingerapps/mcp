@@ -348,3 +348,10 @@ test("design_guide fetches the guide without needing an account", async () => {
   assert.equal(m.calls[0].url.searchParams.get("runtime"), "react");
   assert.equal(m.calls[0].url.searchParams.get("format"), "json");
 });
+
+test("a hosted design_review never uses a claim remembered from somebody's deploy", async () => {
+  const m = mock([], "k");
+  const r = await tools.designReview({ ...m.deps, hosted: true }, {});
+  assert.ok(r.isError);
+  assert.match(r.text, /Pass `app`/);
+});
