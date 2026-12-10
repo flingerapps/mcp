@@ -23,6 +23,8 @@
   "tools": [
     { "name": "deploy", "description": "Put a website or web app online and return its address." },
     { "name": "status", "description": "Say whether an app is live, building or failed. Needs sign-in." },
+    { "name": "design_guide", "description": "Read Flinger's short design guide before building a site or app." },
+    { "name": "design_review", "description": "Have Pilot score a live app and suggest other looks to choose from. Needs sign-in." },
     { "name": "sign_in", "description": "Connect this tool to your Flinger account with a link you approve." },
     { "name": "download", "description": "Put an app's latest code from your account in a folder, to keep building it. Needs sign-in." },
     { "name": "delete_app", "description": "Delete an app for good, only after you confirm it by name. Needs sign-in." },

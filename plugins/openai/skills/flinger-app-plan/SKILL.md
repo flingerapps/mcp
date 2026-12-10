@@ -6,8 +6,9 @@ description: Use when somebody wants a website or web app they can share as a li
 > **Plugin edition.** This copy has no `scripts/` folder, so wherever the text below says to run a script, use Flinger's
 > connector tools instead: `deploy` in place of `fling.py` (send every file of the app; to change an app they already have,
 > pass its `name`), `status` to check an app, `download` to pick up an existing app's code, `delete_app` to delete one.
-> Skip `--probe`, `sync.py` and `contract.py` and read `reference/contract.md` for the rules. Skip `check.py` and
-> `check_findable.py` and go through the "Before you finish" list in `reference/contract.md` by hand. Ignore `--sign-in`,
+> Skip `--probe`, `sync.py` and `contract.py` and read `reference/contract.md` for the rules. Skip `check.py`,
+> `check_licences.py` and `check_findable.py` and go through the "Before you finish" list in `reference/contract.md` by hand;
+> keep a `THIRD-PARTY.md` naming every UI library the app uses (`reference/ui-libraries.md`), which Flinger's pre-flight also asks for. Ignore `--sign-in`,
 > `--key` and `--account`: the person is already signed in to Flinger through the connector.
 
 # Flinger app plan
@@ -78,19 +79,20 @@ Flinger keeps the questions, so they improve without you reinstalling. If that c
 (or you can't run it), use these:
 
 <!-- /agent-only -->
-Send all five in ONE message, numbered, in plain words, each with a short example so a single reply can
+Send all four in ONE message, numbered, in plain words, each with a short example so a single reply can
 answer the lot:
 
-1. What do you wish existed? Tell me in your own words. *(e.g. "a page where my bakery takes orders for tomorrow")*
-2. Who opens it first? *(e.g. "my regulars, on their phones")*
-3. What is the one thing it must do brilliantly? *(e.g. "make ordering take under a minute")*
-4. Do people need their own accounts, just a name, or nothing at all?
-5. How should it feel? Pick a colour if you like. *(e.g. "warm, hand-made, a bit old-fashioned, burnt orange")*
+1. What should it do? *(e.g. "take tomorrow's bread orders")*
+2. Who's it for? *(e.g. "my regulars, on their phones")*
+3. Do people need to sign in? No, just their name, or their own account.
+4. How should it look? A colour or a mood, or say "you pick". *(e.g. "warm and hand-made")*
+
+Then one optional line: "Got a logo or photos? Send them along."
 
 Rules that keep this from being skipped:
 
 - **Don't skip because the idea seems clear**, or because they said "just build it". A clear idea still
-  needs 3 and 5. If a question is already answered in their message, don't ask it again — say in a few
+  needs 4. If a question is already answered in their message, don't ask it again — say in a few
   words what you took from it ("I've taken: for regulars, on phones") and ask the rest.
 <!-- agent-only -->
 - **Open with what you picture, in one line,** before the questions, and add one optional line asking them to paste
@@ -131,7 +133,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-06a`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10b`.
 
 ## 3. Decide the shape
 
@@ -150,6 +152,14 @@ somebody is proud of and a grey dashboard.
 Then read `reference/ui-toolkit.md` and **suggest the UI/UX yourself**: offer two or three directions in plain words
 (your pick first), name the one signature moment and the components that suit this app, and put the exact tokens in
 the prompt. If they say "you pick", pick and say so in a line. Don't hold up the build for it.
+<!-- agent-only -->
+If the design needs a library (a text reveal, smooth scroll, a chart, animated tabs, 3D icons), read `reference/ui-libraries.md`
+and choose only from its list, in the column for this app's runtime. It also says what each one asks of you: a `THIRD-PARTY.md`
+in the app, and never in a sample or template.
+Use them: a showcase page that ships with plain fades has not used Flinger's design tools. Pick the look, write the motion plan in one
+line (the one focal moment, what reveals on scroll, what responds on hover), and build it with `motion` or a piece from the list, not
+hand-rolled fades. Before building, follow `reference/playbooks.md` Part 1 where you can read it. After it is live, ask for Pilot's design review (`reference/pick-a-look.md` §0) and fix what it finds.
+<!-- /agent-only -->
 
 ## 5. Write the prompt
 
@@ -185,10 +195,8 @@ ANY of these is true: they say update, change, fix, edit, add to, redo, "my … 
 give a Flinger address; the files came from an earlier session; the folder was flung before (`fling.py` knows, and
 stops). If it might be, ask once, in one line: "Is this a change to <name>, which is already online, or a new app?" Don't
 move on until they answer. A **change** goes to the SAME app, never a second copy: signed in, `fling.py` updates it at the
-same address; not signed in, it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
-them the link to open and approve; or (B) they open Flinger → Settings → Connected tools → "Make a key" and paste the key
-here, then run `fling.py <app-folder> --key <the key>` (never print the key back; it is kept on this computer so they aren't
-asked again). A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
+same address; not signed in, it uploads nothing and needs this: run `fling.py --sign-in` and give
+them the link to open and approve. A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
 not a change: fling as usual. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
 needs the sign-in or key) and give them the address it returns — never say the app can't be looked up afterwards.
 <!-- /shared:change-rule -->
@@ -277,8 +285,6 @@ before (or says they want to change an app they flung earlier), offer `python sc
 the person opens it signed in as the account they mean and approves, and the app then goes into that account instead of a new
 unclaimed one. The same command switches to a different account. The person can see this tool, when it last connected, and sign it
 out any time in Flinger → Settings → Connected tools; if `fling.py` says the tool isn't signed in any more, run `--sign-in` again.
-For an AI chat that can't keep anything between chats, the person can instead paste their **Flinger key** (made in
-Settings → Connected tools): `python scripts/fling.py <app-folder> --key <key>` updates the app of that name. Never print a key back.
 
 **Picking up an app that's already on Flinger.** When the person (or their client) wants to keep building an app that lives in a
 Flinger account and its code isn't on this computer: `--sign-in` to THAT account first, then
@@ -299,7 +305,7 @@ Never choose for them.
 Flinger's free allowance — but not while it's unclaimed. If `fling.py` prints a ⚠ line about AI, tell the person in your
 reply, before anything else about the app: *its AI features won't work yet*, and why. Then offer the two ways forward:
 claim it and say so (you fling the same folder again — signed in, that updates the app and switches the free AI on), or
-give you their own key (`--secrets-file`). Never promise the AI works on the unclaimed link, and never put a key of yours
+add their own key themselves in Flinger → Manage → Keys (never in this chat). Never promise the AI works on the unclaimed link, and never put a key of yours
 or Flinger's in the code. A signed-in tool (claimed account, plan not full) gets the free AI on the first fling.
 
 **While it's unclaimed, it is hidden from search on purpose.** Flinger tells every crawler to stay away
@@ -318,22 +324,22 @@ has something worth telling people: an order ready, a booking reminder, a reply.
 payments or calls an AI, it needs the client's **own** keys — Flinger has none to give, not even example ones. Read
 `reference/credentials.md`: build the code to read them from the environment (empty in `.env.example`, app still loads without
 them), tell the person where to get them and the exact sign-in return address to register (you know it once the app is live),
-then get the values in — the person adds them in Flinger, or hands them to you and you run
-`python scripts/fling.py --secrets-file <file outside the app>` (or `--secret-env NAME`). Never print, repeat or store a value
-in the app.
+then the person will add them themselves in Flinger (Manage → Keys). Never ask them to paste a key, secret, token or password into this chat, and don't accept or store one if it is offered; tell them to add it in Flinger instead.
 
 **What next — offer it, don't just stop at the link.** `fling.py` prints these when the app is live; relay them one at a
 time, in this order (`reference/next.md` has the detail):
 1. **Claim it** (if it isn't yet) — the link is a countdown; say so once.
 2. **Look at it together** — open it on a phone and try the one thing it must do brilliantly; fix what feels off.
-3. **Make it better** — propose exactly **three** enhancements for *this* app (a quick win, something that brings people
+3. **Pick your look** — offer three different looks for the screen that matters most, let them choose, and put the pick online
+   at the same address (`reference/pick-a-look.md`: one page with the three looks side by side; works in any tool).
+4. **Make it better** — propose exactly **three** enhancements for *this* app (a quick win, something that brings people
    back, something that helps it grow), each in a sentence, and ask which to build. Then change the files and fling
    again — signed in, that updates the same app at the same address.
 
 **Once the claim is confirmed** (the person says so, or `--status` / `--wait` reports it), also offer:
-4. **Get found** — the `flinger-findable` skill adds what Google and AI assistants read, then re-flings.
-5. **Their own domain** — in Flinger's chat, "I want a domain".
-6. **Share it or make it private** — in Flinger's chat.
+5. **Get found** — the `flinger-findable` skill adds what Google and AI assistants read, then re-flings.
+6. **Their own domain** — in Flinger's chat, "I want a domain".
+7. **Share it or make it private** — in Flinger's chat.
 
 Where it deploys: the Flinger this skill was installed from — go.flinger.ai unless it was installed from another (its address is in
 `flinger.json`, or `.flinger-config.json` for an installed copy). `FLINGER_API` or `--api` overrides it;
@@ -351,7 +357,8 @@ the Flinger chat, never written into code. If the upload is refused, show the re
 - `scripts/fling.py` — check, upload, go live; claim link, `--status`, `--wait`, updates after a claim;
   `--check <name>` asks whether an app in the account is live yet; `--doctor` reads what went wrong with the last deploy; `--account` says which account and plan this tool is tied to;
   `--download <app>` pulls an app's latest code; `--delete <app>` (then `--confirm "<name>"`) deletes one
-- `scripts/check.py` — the pre-flight checks on their own (`python scripts/check.py <app-folder>`)
+- `scripts/check.py` — the pre-flight checks on their own (`python scripts/check.py <app-folder>`); it also warns when a UI library is in use but missing from the app's `THIRD-PARTY.md`
+- `scripts/check_licences.py` — which UI libraries an app uses and whether each is named in `THIRD-PARTY.md` (`--shared` for a sample or template: any copied-in library fails)
 - `scripts/files.py` — which files go to Flinger (shared by `fling.py` and `check.py`)
 
 <!-- /agent-only -->
@@ -383,6 +390,11 @@ line of the contract's "Before you finish" list instead.
 - `reference/runtime.md` — runtimes, FLING.md, database, the deploy test
 - `reference/design.md` — looks, composition, imagery, the core object, motion
 - `reference/ui-toolkit.md` — UI/UX suggestions: more directions, components, effects, licence caveats, a review pass
+<!-- agent-only -->
+- `reference/ui-libraries.md` — the UI libraries Flinger suggests: what runs on which kind of app, what each asks of you, the notice file
+- `reference/pick-a-look.md` — after it's live: three looks for the main screen, the pick put online
+- `reference/playbooks.md` — read before building the UI (start from the client, build order, landing-page craft, checks before hand-over), and after the design review (if it says X, do Y)
+<!-- /agent-only -->
 - `reference/craft.md` — wiring, small bugs, loading, the owner's side
 - `reference/handover.md` — how to hand it back, and what to build into the app
 - `reference/doctor.md` — when a deploy fails: read the log, decide whose fault it is, fix it, know when to stop

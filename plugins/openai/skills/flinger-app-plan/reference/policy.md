@@ -86,5 +86,5 @@ account: later flings go straight into it, under their plan, with no new claim l
 An app that uses OpenAI or Anthropic and has no key of its own can run on Flinger's free fair-use AI allowance — but only
 once it is in a person's account. An **unclaimed** app gets none: it deploys, and its AI features will not work until the
 person claims it. Say that in your reply, plainly, the moment you hand over the link. Then either they claim it and tell you
-(fling the same folder again and the free AI switches on) or they give you their own key. A tool already signed in to an
+(fling the same folder again and the free AI switches on) or they add their own key themselves in Flinger (never in this chat). A tool already signed in to an
 account with room left gets the free AI on its first fling.

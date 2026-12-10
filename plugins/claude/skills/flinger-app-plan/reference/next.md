@@ -9,10 +9,16 @@ link first. Opening it and signing in moves the app, with its chat, into their a
 
 ## 2. Look at it together
 
-Before adding anything, open it on a phone and do the one thing the app must do brilliantly (the answer to question 3
+Before adding anything, open it on a phone and do the one thing the app must do brilliantly (the answer to question 1
 at the start). If something feels slow, unclear or broken, fix that first. A polished small app beats a big rough one.
 
-## 3. Make it better — propose THREE enhancements
+## 3. Pick your look — three versions of the main screen
+
+Once it works and they have seen it on a phone, offer to show **three different looks** for the screen that matters most,
+and put the one they like online at the same address. It is one page with the three looks side by side, built from the
+app's real content, and it works in any tool. How, and the rules: `pick-a-look.md`. Offer it once; after a no, move on to the next step.
+
+## 4. Make it better — propose THREE enhancements
 
 Don't hand over a list of twelve. Look at the app's **core object** (the booking, the menu item, the post, the
 tracker row) and propose exactly three, each in one sentence with its effort, and ask which to build:
@@ -45,7 +51,7 @@ labels, keyboard), and **a way to tell the owner when something breaks** (Flinge
 When they pick one: change the files, run `scripts/check.py`, and fling again. Signed in, that **updates the same app
 at the same address**.
 
-## 4. Once it is claimed
+## 5. Once it is claimed
 
 - **Get it found** — the `flinger-findable` skill adds what Google and AI assistants read, then re-flings. (Unclaimed
   apps are hidden from search on purpose, so this only makes sense after the claim.)

@@ -48,13 +48,13 @@ test("the OpenAI plugin uses the hosted connector with OAuth, fits the listing l
   assert.equal(servers.flinger.url, HOSTED);
   assert.deepEqual(servers.flinger.extensions["com.openai"].auth, { type: "oauth", client: { mode: "dcr" } });
   // the tools the test cases call are ones the hosted connector has
-  const hosted = new Set(["deploy", "status", "list_apps", "account", "download", "delete_app"]);
+  const hosted = new Set(["deploy", "status", "list_apps", "account", "download", "design_guide", "design_review", "delete_app"]);
   for (const c of cases.positive) for (const t of c.tools_triggered) assert.ok(hosted.has(t), t);
 });
 
 test("the extension names the tools the server offers by default, and asks for the key safely", () => {
   const m = read("mcpb/manifest.json");
-  assert.deepEqual(m.tools.map((t: { name: string }) => t.name), ["deploy", "status", "sign_in", "download", "delete_app", "logs", "rollback", "set_keys", "ask"]);
+  assert.deepEqual(m.tools.map((t: { name: string }) => t.name), ["deploy", "status", "design_guide", "design_review", "sign_in", "download", "delete_app", "logs", "rollback", "set_keys", "ask"]);
   assert.equal(m.user_config.flinger_key.sensitive, true);
   assert.equal(m.user_config.flinger_key.required, false);
 });

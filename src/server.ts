@@ -10,7 +10,8 @@ const INSTRUCTIONS =
   "ask. Always give them the address, and the claim link when one is returned. After an update, don't say the " +
   "change is live until the app has been opened and checked. If Flinger refuses a deploy or asks a question, " +
   "fix the cause or ask the person; don't just retry. No sign-in is needed to deploy. To deploy into the person's " +
-  "account (and update apps by name), use sign_in, or have them tick \"sign in the tool\" when claiming; it is remembered.";
+  "account (and update apps by name), use sign_in, or have them tick \"sign in the tool\" when claiming; it is remembered." +
+  " Before building a site or app, call `design_guide` and follow it. Once an app is live, `design_review` has Pilot score it and suggest other looks the person can choose; offer that, and show the looks.";
 
 const LIMITS =
   " With `path`, text files, images and fonts are uploaded; video, audio, PDF and other binary files are not. " +
@@ -43,11 +44,23 @@ function registerDelete(server: McpServer, deps: tools.Deps): void {
   );
 }
 
+const DESIGN_GUIDE_DESC =
+  "READ-ONLY. Flinger's short design guide, to read BEFORE building a site or app: ask whichever of its short intake questions the person hasn't already answered, pick one of its looks " +
+  "(exact colours, type, layout, motion, pictures), write a one-line motion plan, use the listed libraries, and avoid the tells of generated " +
+  "design. Movement is suggested, never required, and a working tool stays calm. Needs no sign-in.";
+
+const DESIGN_DESC =
+  "READ-ONLY. Pilot, Flinger's own checker, opens the live app at a phone, tablet and desktop width, scores it out of 100, says what to " +
+  "fix and suggests other looks the person could choose, each with a prompt that changes the look and nothing else (2 looks on Free or " +
+  "unclaimed, 5 on Pro). Use it once an app is live, then show the person the looks and, if they pick one, apply its prompt and deploy " +
+  "again. It measures; it doesn't judge taste. If the reply has an upsell line, pass it on.";
+
 const HOSTED_INSTRUCTIONS =
   "Flinger puts websites and web apps online. Every tool acts on the Flinger account this connector is signed in to. " +
   "Use `deploy` only when the person asks to publish, host or update a site: it makes the app reachable by anyone " +
   "with the address. Always give them the address. After an update, don't say the change is live until the app has " +
-  "been opened and checked. If Flinger refuses a deploy or asks a question, fix the cause or ask the person; don't just retry.";
+  "been opened and checked. If Flinger refuses a deploy or asks a question, fix the cause or ask the person; don't just retry." +
+  " Before building a site or app, call `design_guide` and follow it. Once an app is live, `design_review` has Pilot score it and suggest other looks the person can choose; offer that, and show the looks.";
 
 /** The tools offered when served over HTTP (a remote connector): small, explicit, and all keyed to one account. */
 function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
@@ -132,6 +145,31 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
     async (a) => run(await tools.download(deps, a)),
   );
 
+  server.registerTool(
+    "design_guide",
+    {
+      title: "Design guide",
+      description: DESIGN_GUIDE_DESC,
+      inputSchema: { runtime: z.enum(["static", "react", "next"]).optional().describe("What the app is built with; default static") },
+      annotations: READS,
+    },
+    async (a) => run(await tools.designGuide(deps, a)),
+  );
+
+  server.registerTool(
+    "design_review",
+    {
+      title: "Design review",
+      description: DESIGN_DESC,
+      inputSchema: {
+        app: z.string().optional().describe("App name, address or id. Leave out for the app just deployed without an account"),
+        fresh: z.boolean().optional().describe("true to scan again (Pro; at most once a minute)"),
+      },
+      annotations: READS,
+    },
+    async (a) => run(await tools.designReview(deps, a)),
+  );
+
   registerDelete(server, deps);
 
   return server;
@@ -186,6 +224,31 @@ export function createServer(deps: tools.Deps): McpServer {
       annotations: READS,
     },
     async (a) => run(await tools.status(deps, a)),
+  );
+
+  server.registerTool(
+    "design_guide",
+    {
+      title: "Design guide",
+      description: DESIGN_GUIDE_DESC,
+      inputSchema: { runtime: z.enum(["static", "react", "next"]).optional().describe("What the app is built with; default static") },
+      annotations: READS,
+    },
+    async (a) => run(await tools.designGuide(deps, a)),
+  );
+
+  server.registerTool(
+    "design_review",
+    {
+      title: "Design review",
+      description: DESIGN_DESC,
+      inputSchema: {
+        app: z.string().optional().describe("App name, address or id. Leave out for the app just deployed without an account"),
+        fresh: z.boolean().optional().describe("true to scan again (Pro; at most once a minute)"),
+      },
+      annotations: READS,
+    },
+    async (a) => run(await tools.designReview(deps, a)),
   );
 
   server.registerTool(

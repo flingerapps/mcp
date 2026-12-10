@@ -144,6 +144,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       },
     });
     if (res.agent_key) c.agentKey = res.agent_key;
+    if (res.claim_id && res.poll_secret) lastClaim = { claim_id: res.claim_id, poll_secret: res.poll_secret, name };
 
     if (res.action === "need_region_choice") {
       const opts = (res.needs_region ?? []).map((r: any) => `- ${r.id}: ${r.label}${r.default ? " (default)" : ""} — ${r.detail}`).join("\n");
@@ -571,3 +572,54 @@ export async function signIn(d: Deps, a: { switch_account?: boolean }): Promise<
 }
 
 export { address };
+
+
+// ── design_review ─────────────────────────────────────────────────────────────────────────────────────────────
+// Pilot opens the live app at a phone, tablet and desktop width and answers with a score, what to fix and other looks to try
+// (2 on Free or unclaimed, 5 on Pro). An unclaimed app is asked about with its claim and poll secret, kept from the last deploy.
+let lastClaim: { claim_id: string; poll_secret: string; name?: string } | undefined;
+
+export function formatDesignReview(r: any): string {
+  if (!r?.available) return `Pilot can't review this yet: ${r?.why ?? "try again in a minute"}.`;
+  const lines: string[] = [`Pilot scored ${r.address ?? "the app"} ${r.score} out of 100 (grade ${r.grade}; technical health ${r.health ?? "?"}, craft ${r.craft ?? "?"}). ${r.summary ?? ""}`.trim()];
+  const fixes = (r.findings ?? []).filter((f: any) => f.severity === "fix").slice(0, 6);
+  if (fixes.length) lines.push("Fix these first:", ...fixes.map((f: any) => `- ${f.what} ${f.fix}`));
+  if ((r.options ?? []).length) {
+    lines.push("", "Other looks the person could choose (each prompt changes the look and nothing else):");
+    for (const o of r.options) lines.push(`- ${o.name}: ${o.feels}. ${o.why}`, `  Prompt: ${o.prompt}`);
+  }
+  if (r.upsell) lines.push("", `Tell the person, in your own words: ${r.upsell}`);
+  if (r.cannot_see) lines.push("", `Pilot measures; it doesn't judge taste. It cannot see: ${r.cannot_see}`);
+  return lines.join("\n");
+}
+
+export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }): Promise<ToolResult> {
+  try {
+    const query = a.fresh ? { fresh: "true" } : undefined;
+    if (a.app && d.client.mayHaveAccount) {
+      const app = await resolveApp(d.client, a.app);
+      return ok(formatDesignReview(await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query })));
+    }
+    if (lastClaim && (!a.app || !d.client.mayHaveAccount)) {
+      const r = await d.client.request<any>("POST", `/v1/fling/${lastClaim.claim_id}/design-review`, { query, headers: { "x-poll-secret": lastClaim.poll_secret } });
+      return ok(formatDesignReview(r));
+    }
+    if (!d.client.mayHaveAccount) return { text: d.hosted ? NO_KEY_HOSTED : NO_KEY, isError: true };
+    return { text: "Pass `app` (its name, address or id) to review it.", isError: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+
+// ── design_guide ──────────────────────────────────────────────────────────────────────────────────────────────
+// The short design guide for a build that has no Flinger skill (10 Dec): ask the four questions, pick a look from the list, write a
+// motion plan, use the libraries, avoid the tells of generated design, then ask design_review. Public, so no account is needed.
+export async function designGuide(d: Deps, a: { runtime?: string }): Promise<ToolResult> {
+  try {
+    const r = await d.client.request<{ guide?: string }>("GET", "/v1/design/guide", { query: { format: "json", runtime: a.runtime ?? "static" } });
+    return r.guide ? ok(r.guide) : { text: "Flinger has no design guide to give just now. Carry on, and call design_review once the app is live.", isError: true };
+  } catch (e) {
+    return fail(e);
+  }
+}

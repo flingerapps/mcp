@@ -24,9 +24,9 @@ test("the server says what it is for, and every tool is titled and marked", asyn
   const { host } = await connect("claude-ai", true);
   assert.match(host.getInstructions() ?? "", /websites and web apps online/);
   const { tools } = await host.listTools();
-  assert.equal(tools.length, 9);
+  assert.equal(tools.length, 11);
   const readOnly = tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name).sort();
-  assert.deepEqual(readOnly, ["ask", "logs", "status"]);
+  assert.deepEqual(readOnly, ["ask", "design_guide", "design_review", "logs", "status"]);
   for (const t of tools) {
     assert.ok(t.title, t.name);
     if (!t.annotations?.readOnlyHint && t.name !== "sign_in" && t.name !== "download") assert.equal(t.annotations?.destructiveHint, true, t.name);
@@ -35,7 +35,7 @@ test("the server says what it is for, and every tool is titled and marked", asyn
 
 test("FLINGER_PREVIEW_TOOLS=0 leaves out logs, rollback, set_keys and ask", async () => {
   const { host } = await connect("claude-ai");
-  assert.deepEqual((await host.listTools()).tools.map((t) => t.name), ["deploy", "status", "sign_in", "download", "delete_app"]);
+  assert.deepEqual((await host.listTools()).tools.map((t) => t.name), ["deploy", "status", "design_guide", "design_review", "sign_in", "download", "delete_app"]);
 });
 
 test("deploy tells Flinger which AI app it came from", async () => {

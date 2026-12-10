@@ -38,9 +38,9 @@ test("tools are listed when signed in, each one marked read-only or write", asyn
     const c = await s.connect({ authorization: "Bearer fla_a1.ok" });
     const { tools, nextCursor } = await c.listTools();
     assert.equal(nextCursor, undefined);
-    assert.deepEqual(tools.map((t) => t.name), ["deploy", "status", "list_apps", "account", "download", "delete_app"]);
+    assert.deepEqual(tools.map((t) => t.name), ["deploy", "status", "list_apps", "account", "download", "design_guide", "design_review", "delete_app"]);
     for (const t of tools) assert.equal(t.inputSchema.type, "object", t.name);
-    assert.deepEqual(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name), ["status", "list_apps", "account", "download"]);
+    assert.deepEqual(tools.filter((t) => t.annotations?.readOnlyHint).map((t) => t.name), ["status", "list_apps", "account", "download", "design_guide", "design_review"]);
     assert.equal(tools.find((t) => t.name === "delete_app")?.annotations?.destructiveHint, true);
     await c.close();
   } finally {

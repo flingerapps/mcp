@@ -6,8 +6,9 @@ description: Make a claimed Flinger app findable — by Google and by the AI ass
 > **Plugin edition.** This copy has no `scripts/` folder, so wherever the text below says to run a script, use Flinger's
 > connector tools instead: `deploy` in place of `fling.py` (send every file of the app; to change an app they already have,
 > pass its `name`), `status` to check an app, `download` to pick up an existing app's code, `delete_app` to delete one.
-> Skip `--probe`, `sync.py` and `contract.py` and read `reference/contract.md` for the rules. Skip `check.py` and
-> `check_findable.py` and go through the "Before you finish" list in `reference/contract.md` by hand. Ignore `--sign-in`,
+> Skip `--probe`, `sync.py` and `contract.py` and read `reference/contract.md` for the rules. Skip `check.py`,
+> `check_licences.py` and `check_findable.py` and go through the "Before you finish" list in `reference/contract.md` by hand;
+> keep a `THIRD-PARTY.md` naming every UI library the app uses (`reference/ui-libraries.md`), which Flinger's pre-flight also asks for. Ignore `--sign-in`,
 > `--key` and `--account`: the person is already signed in to Flinger through the connector.
 
 # Make it findable

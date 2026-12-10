@@ -8,7 +8,7 @@ or the deploy contract, those win.
 ## How to use it (in this order)
 
 1. **Direction** — offer the person two or three ways the app could feel (§1), in plain words, with your pick first.
-   Not a menu of fifty. One sentence each, tied to their trade and the answer to "how should it feel?".
+   Not a menu of fifty. One sentence each, tied to their trade and the answer to "how should it look?".
 2. **System** — turn the pick into exact tokens, in the same shape as the LOOKs in `design.md` (type, ground / surface /
    text / muted / hairline, accent + pressed, radius, motion, the signature). A direction without numbers is a vibe, and
    a vibe is what produces the generic result.
@@ -77,6 +77,9 @@ defaults → craft the details → check.*
 - **Match the register to the audience:** a funeral director and a skate shop do not share a type scale.
 
 ## 3. Components worth suggesting, by need
+
+`ui-libraries.md` is the main list of libraries to suggest (runtime for runtime, with what each asks of you); where it
+disagrees with this section, it wins. The sources below are also fine to use under the licences named here.
 
 All React-based sources assume a Vite or Next build; for plain HTML/CSS apps take the idea and write the CSS yourself.
 Copy source in; never leave a runtime dependency on a registry.

@@ -312,3 +312,36 @@ test("the always-on question goes to the person, and their yes is sent as always
   const post = m2.calls.find((c) => c.init.method === "POST")!;
   assert.equal(JSON.parse(String(post.init.body)).always_on, true);
 });
+
+test("design_review asks Pilot about an account app and hands over the looks and the upsell", async () => {
+  const m = mock([
+    (u) => (u.pathname.endsWith("/v1/account/apps") ? { body: { apps: [{ tenant_id: "t1", name: "gym", fqdn: "gym.flinger.ai", live: true }] } } : undefined),
+    (u, init) =>
+      u.pathname.endsWith("/v1/account/apps/t1/design-review") && init.method === "POST"
+        ? { body: { available: true, address: "gym.flinger.ai", score: 71, grade: "C", summary: "Fix those.",
+            findings: [{ severity: "fix", what: "Text is hard to read.", fix: "Darken it." }],
+            options: [{ name: "Notebook", feels: "warm", why: "Suits it.", prompt: "Restyle in Notebook." }],
+            upsell: "Move up to Pro to get 5 looks.", cannot_see: "taste" } }
+        : undefined,
+  ], "k");
+  const r = await tools.designReview(m.deps, { app: "gym" });
+  assert.ok(!r.isError);
+  assert.match(r.text, /71 out of 100/);
+  assert.match(r.text, /Notebook/);
+  assert.match(r.text, /Move up to Pro/);
+});
+
+test("design_review with no app and no account says what to pass", async () => {
+  const m = mock([]);
+  const r = await tools.designReview(m.deps, {});
+  assert.ok(r.isError);
+});
+
+test("design_guide fetches the guide without needing an account", async () => {
+  const m = mock([(u) => (u.pathname.endsWith("/v1/design/guide") ? { body: { guide: "FLINGER DESIGN GUIDE\n1. ASK…" } } : undefined)]);
+  const r = await tools.designGuide(m.deps, { runtime: "react" });
+  assert.ok(!r.isError);
+  assert.match(r.text, /FLINGER DESIGN GUIDE/);
+  assert.equal(m.calls[0].url.searchParams.get("runtime"), "react");
+  assert.equal(m.calls[0].url.searchParams.get("format"), "json");
+});

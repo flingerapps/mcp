@@ -31,7 +31,7 @@ FLING.md begins with these lines, exactly in this form, so Flinger deploys the a
 Runtime: server — start: npm start
 Why: the app needs a process that keeps running
 Shared data: yes — admin and guards on different phones read each other's records
-Contract: 2026-12-06a
+Contract: 2026-12-10b
 The `Shared data:` line is mandatory, whatever the runtime. Answer it honestly: `yes — <who reads what someone else wrote>` or `no — <why each person's data is only theirs>`. If ANY person or device sees data another one entered (staff and owner, customers and a dashboard, roles, logins, orders, bookings, attendance, reports), it is `yes`, the runtime is serverless or server, and the data is saved in the database through the app's own API. `Shared data: yes` with `Runtime: static` is refused. localStorage and IndexedDB never leave one browser — they are not storage for shared data. Writing "backend pending" or "known limit: no shared database" and shipping anyway is not allowed: stop and build it.
 Because this is a server app, the Runtime line NAMES its start command, and that exact script must exist in package.json (or pyproject.toml). Without it the app cannot deploy.
 
