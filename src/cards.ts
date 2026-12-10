@@ -6,7 +6,7 @@ import { z } from "zod";
 import * as tools from "./tools.js";
 
 // the address is also the host's cache key: change the number when the page changes
-export const CARDS_URI = "ui://flinger/design-looks-v4.html";
+export const CARDS_URI = "ui://flinger/design-looks-v5.html";
 const MIME = "text/html;profile=mcp-app";
 
 /** What `design_review` carries so the host draws the cards with its result. */
@@ -98,11 +98,13 @@ export const CARDS_HTML = `<!doctype html>
         .catch(function () {})
         .then(animate);
     }
-    // one at a time: each is drawn in a real browser on Flinger's side
-    (function next() {
+    // two at a time: each is drawn in a real browser on Flinger's side
+    var workers = 2;
+    function next() {
       var item = queue.shift();
       if (!item) {
-        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) animate();
+        // the last one to finish starts the moving versions
+        if (--workers === 0 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) animate();
         return;
       }
       moving.push(item);
@@ -123,7 +125,9 @@ export const CARDS_HTML = `<!doctype html>
         })
         .catch(function () { item.shot.textContent = "No preview for this one. You can still pick it."; })
         .then(next);
-    })();
+    }
+    next();
+    next();
   }
 
   window.addEventListener("message", function (event) {
