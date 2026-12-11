@@ -51,13 +51,29 @@ Every app has a single object people come for: a dish, an artwork, a job, a book
 
 ---
 
-PICTURES, AND WHAT TO DO WHEN THERE ARE NONE
-An app with no imagery looks like a form. An app with stock photography looks like a template. Neither is what we are making.
-- Every item that could have a picture — a dish, a product, a service, a person, a post — has an image slot the owner fills from the admin, uploaded straight to storage.
-- Until they upload one, DRAW something rather than showing a grey box, in the same family as THE MARK: a deterministic pattern generated from that item's own name (stripes, arcs, a monogram, a halftone) in two colours from the palette, so every dish looks different from every other dish and the page never looks unfinished. The same name always produces the same art.
-- The hero gets one substantial piece of art in the design's own language — the signature detail above, at size — not a stock photo and not a lonely floating blob.
-- NEVER use a stock photo library, a generic 3D render, or an emoji standing in for a picture.
-- Real photos, when they exist, are the point: crop them properly, lazy-load them, give every one a real alt description, and never let one shift the layout as it loads.
+PICTURES — EVERY APP THAT SELLS OR SHOWS SOMETHING GETS THEM
+An app with no imagery looks like a form. A landing page, shop, menu, booking page or portfolio ships with pictures from the first version: a large one on the first screen and one for each thing it offers. A dashboard, admin or form-only tool doesn't need them.
+Take them from the first of these you can do:
+1. THEIR OWN PHOTOS. Always best. Use every one they send.
+2. MAKE THEM, if you can generate images. Write one art direction for the whole app (subject, light, colours from the palette, camera angle) and use it in every prompt so they look like one set. No words or logos inside the picture. Save the files in the app.
+3. FREE PHOTOS, if you can reach the internet. Search https://api.openverse.org/v1/images/?q=<subject>&license=cc0,pdm (no key; public domain, no credit needed). LOOK at a picture before you use it, download it into the app's images/ folder, and pick a set that shares a light and mood. Close-ups of materials, food, tools and places work; posed smiling strangers do not.
+4. NONE, when you can do none of these: design the page so it doesn't need them. No placeholder, grey box, drawn stand-in or space held for a picture that isn't there. Fill the screen with what you have: very large type, whole bands of palette colour, the real prices, hours and items set big, a tight layout with no empty columns.
+- NEVER write an image address from memory, or use a placeholder service (picsum, pravatar, source.unsplash.com): it shows a broken or random picture. If you haven't seen it load, don't use it.
+- HONEST: a made or free picture sets the mood. It is never passed off as their actual product, premises, staff, customer or past work, and never sits beside a testimonial. When you hand over, say which pictures are stand-ins and how to swap in their own.
+- Every item that could have a picture — a dish, a product, a service, a person, a post — has an image slot the owner fills from the admin, uploaded straight to storage. The page shows the slot only once there is a picture in it.
+- Crop to one aspect ratio per set, save as WebP or JPEG no wider than 1600px (aim under 250KB each), set width and height so nothing jumps, lazy-load everything below the first screen, and give every one a real alt description.
+- Text over a picture sits on a calm area or a gradient scrim, and passes contrast.
+
+NEVER HIDE THE PAGE BEHIND ITS ANIMATION
+Everything is visible in the plain HTML and CSS. The script that animates something sets its hidden starting state itself, only after its library has loaded, and a 2-second timer shows anything still hidden. A broken script must cost the movement, never the words. Scroll the finished page top to bottom and check that every section appears.
+
+PICTURES THAT MOVE
+Pick one or two, not all of them. Transform, opacity and clip-path only; show the still picture under prefers-reduced-motion.
+- Hero: a very slow zoom or drift (scale 1 to 1.08 over 20s, alternating).
+- Reveal: as a picture scrolls into view, uncover it with clip-path while it settles from scale 1.1 to 1, once.
+- Depth: the picture scrolls a little slower than the page (parallax of 40px or less).
+- Hover and press: the picture grows to 1.04 inside its frame; the frame stays still.
+- Gallery: items crossfade, or a row scrolls sideways with snap. Never auto-advance text somebody is reading.
 
 ---
 
@@ -70,7 +86,7 @@ Tidy is the floor. These are the things that make somebody say "you built this?"
 - Colour like a designer: roughly 60% ground, 30% surface, 10% accent. The accent appears three or four times on a screen, never as a background for everything.
 - Type craft: text-wrap: balance on headings so they never leave one word alone, tracking tightened at display sizes, tabular-nums wherever numbers change, and no line longer than 68 characters.
 - Space as a material: 64px before a new idea, 24px inside a group, and at least one deliberately empty area per screen. Crowding is the commonest reason an app looks amateur.
-- Art without stock photos: generate the decoration from the app itself — a soft mesh, a repeating pattern, an initial monogram, a seeded SVG shape derived from the app's name — so it is unrepeatable. Never a stock photo, never a grey image box, never a generic 3D blob.
+- Decoration comes from the app itself — a soft mesh, a repeating pattern, an initial monogram, a seeded SVG shape derived from the app's name — alongside the pictures (see PICTURES). Never a grey image box, never a generic 3D blob.
 - Depth with restraint: one shadow scale, one glow, one border weight. Layer by contrast and size rather than by adding effects.
 - It must feel fast: preload the display font, font-display: swap, reserve space for images so nothing jumps, and keep the first screen under 100KB of CSS and JS. Perceived speed is a design decision.
 - On a phone: 44px targets, safe-area insets, the primary action reachable with a thumb, no hover-only affordances, and a light haptic (navigator.vibrate(10)) on the one moment that matters — if the browser allows it.
@@ -111,7 +127,7 @@ HOW IT LOOKS BEFORE ANYONE OPENS IT
 The <head> decides the browser tab, the home-screen icon and the card people see when the link is pasted into WhatsApp, Slack or a group chat. Get it wrong and a beautiful app looks like a broken link.
 - <title> is the app's REAL name — never "Vite App", never "index", never "Document" — and a <meta name="description"> says in one sentence what it does.
 - The full preview set: og:title, og:description, og:image, og:url, og:type=website, and twitter:card=summary_large_image.
-- og:image is 1200×630 and built from this app's own colours, name and one line of its voice — the sort of card somebody would post without editing. Never a stock photo, never a blank panel.
+- og:image is 1200×630 and built from this app's own colours, name and one line of its voice — the sort of card somebody would post without editing. Build it on the app's hero picture if it has one. Never a blank panel.
 - The favicon is THE MARK above, not a second drawing — without one, every visit logs a 404 and the tab looks unfinished. Add apple-touch-icon, <meta name="theme-color"> and a small web app manifest so it can live on a phone's home screen.
 - Use RELATIVE paths for the icon and the preview image, so they keep working on the Flinger subdomain and on a custom domain later.
 - Set lang on <html>, a sensible viewport, and a 404 page in the app's own style rather than the host's.

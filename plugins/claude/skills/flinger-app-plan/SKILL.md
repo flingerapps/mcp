@@ -21,47 +21,16 @@ model (or you, in the next turn) can build from, and that will deploy on Flinger
 "Lorem ipsum"; invent believable details and say so in one line); it already *works* on a phone; and it *closes the loop*
 (if people can send them anything, the owner has an obvious place to see it, and knows it before you finish).
 
-## 0. Can you reach Flinger at all? Then get the latest skill
+## 0. Check Flinger is connected
 
-**Flinger's own tools come first.** If this session has Flinger's connector tools (`deploy`, `status`, `list_apps`,
-`download`, `delete_app`, from the Flinger plugin or connector), they reach Flinger for you, even where a code sandbox has no
-network. Build the app's files as this skill says, then put them online with `deploy` (every file of the app; for a change
-to an app they already have, its `name`), check it with `status`, pick up an existing app's code with `download`, and delete
-only with `delete_app` after the person names the app. Don't probe or ask for network access then; everything else here
-still applies (`scripts/check.py` too, if you can run it).
+Flinger's connector tools (`deploy`, `status`, `list_apps`, `download`, `delete_app`) come with this plugin and do all the
+talking to Flinger. Build the app's files as this skill says, then put them online with `deploy` (every file of the app; for
+a change to an app they already have, its `name`), check it with `status`, pick up an existing app's code with `download`,
+and delete only with `delete_app` after the person names the app.
 
-```
-python scripts/fling.py --probe
-```
-
-**ONLINE** → carry on. **OFFLINE** (exit code 3) → this environment can't make web requests to Flinger. Putting the
-app online needs that, so **getting network access is part of the job: try to get it, ask once, then decide.**
-
-1. **Ask your own tool for it.** Most coding apps (Codex, Claude Code, Cursor and others) block the network inside a sandbox
-   but let you ask for permission. Run the probe again so that the tool's approval prompt appears (request network access or
-   to run outside the sandbox), with one plain reason: "To put your app online I need to reach Flinger at <the host in the
-   OFFLINE message>. Please allow it." If it is approved, the probe says ONLINE and you carry on.
-2. **If only the person can switch it on** (a setting such as network access or allowed domains): ask ONCE, in plain words,
-   naming only that one Flinger address, never "allow everything" and never to turn protections off. Wait for their yes,
-   then run the probe once more.
-   **If neither exists** (for example a chat in the browser whose code sandbox has no network and no setting to change it,
-   such as ChatGPT on the web), do NOT ask and do not suggest the person can fix it: go straight to 3.
-3. **No, can't, or still OFFLINE → stop asking.** Decide this ONCE and don't try again:
-   - skip `sync.py` and `contract.py`; use the bundled rules in `reference/contract.md` (say in one line they may be out of date);
-   - build the app and run `scripts/check.py` as normal, but skip step 6: **the app can't be put online from here**;
-   - tell the person plainly that it is built but not online yet, and that putting it online takes one command from any
-     terminal that can reach the internet — no account needed: `python scripts/fling.py <app-folder>` (from this skill's
-     folder, or by running this skill in Claude Code). If you can create a downloadable file here, give them the app as a .zip (or the single `index.html`) to download, not only code to copy. Say that apps nobody claims are taken down after 1 hour;
-   - **never** offer to open links or reach their computer, and never retry in a loop. If you have no shell at all,
-     treat it as OFFLINE without probing.
-
-```
-python scripts/sync.py
-```
-
-The skill updates itself from Flinger instead of being reinstalled. If the output says **SKILL.md
-CHANGED**, read this file again from the top before doing anything else — what you have is out of date.
-It's quick, it's silent when nothing changed, and offline it just uses the installed copy.
+If those tools aren't there, Flinger isn't connected yet: ask the person once to connect Flinger and sign in (the plugin's
+Connectors tab, or `/mcp` in Claude Code). Until they do, still build the app, say plainly that it is built but not online
+yet, and give them the files.
 
 <!-- /agent-only -->
 
@@ -133,7 +102,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10b`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10d`.
 
 ## 3. Decide the shape
 
@@ -195,10 +164,8 @@ ANY of these is true: they say update, change, fix, edit, add to, redo, "my … 
 give a Flinger address; the files came from an earlier session; the folder was flung before (`fling.py` knows, and
 stops). If it might be, ask once, in one line: "Is this a change to <name>, which is already online, or a new app?" Don't
 move on until they answer. A **change** goes to the SAME app, never a second copy: signed in, `fling.py` updates it at the
-same address; not signed in, it uploads nothing and needs ONE of these, so offer both: (A) run `fling.py --sign-in` and give
-them the link to open and approve; or (B) they open Flinger → Settings → Connected tools → "Make a key" and paste the key
-here, then run `fling.py <app-folder> --key <the key>` (never print the key back; it is kept on this computer so they aren't
-asked again). A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
+same address; not signed in, it uploads nothing and needs this: run `fling.py --sign-in` and give
+them the link to open and approve. A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
 not a change: fling as usual. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
 needs the sign-in or key) and give them the address it returns — never say the app can't be looked up afterwards.
 <!-- /shared:change-rule -->
@@ -287,8 +254,6 @@ before (or says they want to change an app they flung earlier), offer `python sc
 the person opens it signed in as the account they mean and approves, and the app then goes into that account instead of a new
 unclaimed one. The same command switches to a different account. The person can see this tool, when it last connected, and sign it
 out any time in Flinger → Settings → Connected tools; if `fling.py` says the tool isn't signed in any more, run `--sign-in` again.
-For an AI chat that can't keep anything between chats, the person can instead paste their **Flinger key** (made in
-Settings → Connected tools): `python scripts/fling.py <app-folder> --key <key>` updates the app of that name. Never print a key back.
 
 **Picking up an app that's already on Flinger.** When the person (or their client) wants to keep building an app that lives in a
 Flinger account and its code isn't on this computer: `--sign-in` to THAT account first, then
@@ -309,7 +274,7 @@ Never choose for them.
 Flinger's free allowance — but not while it's unclaimed. If `fling.py` prints a ⚠ line about AI, tell the person in your
 reply, before anything else about the app: *its AI features won't work yet*, and why. Then offer the two ways forward:
 claim it and say so (you fling the same folder again — signed in, that updates the app and switches the free AI on), or
-give you their own key (`--secrets-file`). Never promise the AI works on the unclaimed link, and never put a key of yours
+add their own key themselves in Flinger → Manage → Keys (never in this chat). Never promise the AI works on the unclaimed link, and never put a key of yours
 or Flinger's in the code. A signed-in tool (claimed account, plan not full) gets the free AI on the first fling.
 
 **While it's unclaimed, it is hidden from search on purpose.** Flinger tells every crawler to stay away
@@ -328,9 +293,7 @@ has something worth telling people: an order ready, a booking reminder, a reply.
 payments or calls an AI, it needs the client's **own** keys — Flinger has none to give, not even example ones. Read
 `reference/credentials.md`: build the code to read them from the environment (empty in `.env.example`, app still loads without
 them), tell the person where to get them and the exact sign-in return address to register (you know it once the app is live),
-then get the values in — the person adds them in Flinger, or hands them to you and you run
-`python scripts/fling.py --secrets-file <file outside the app>` (or `--secret-env NAME`). Never print, repeat or store a value
-in the app.
+then the person will add them themselves in Flinger (Manage → Keys). Never ask them to paste a key, secret, token or password into this chat, and don't accept or store one if it is offered; tell them to add it in Flinger instead.
 
 **What next — offer it, don't just stop at the link.** `fling.py` prints these when the app is live; relay them one at a
 time, in this order (`reference/next.md` has the detail):

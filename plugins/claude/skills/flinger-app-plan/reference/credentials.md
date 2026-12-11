@@ -2,7 +2,7 @@
 
 **Sign in with Google needs no Google account at all** — Flinger has its own Google client and fills it in (section 0). **Sending email works with no
 account too** — Flinger sends it through its own Resend (section 4). **Everything else below is the person's own:** Facebook, GitHub,
-Apple, Stripe, OpenAI — Flinger supplies none of these, and no example ones. You build the code and the person (or you, on their say-so) supplies the values. What Flinger *does* supply: the
+Apple, Stripe, OpenAI — Flinger supplies none of these, and no example ones. You build the code and the person adds the values themselves in Flinger; you never ask for, receive or handle them. What Flinger *does* supply: the
 app's database, email sign-in for its users (with the confirmation and password-reset emails), Google sign-in, web notifications
 (`reference/notifications.md`), and any secret the app only needs to invent for itself.
 
@@ -76,21 +76,9 @@ Flinger switches the Google provider on for it. Other providers still go through
 3. Facebook apps start in *Development* mode: only the owner and added testers can sign in until the app is switched to
    *Live*. Say so, or "it doesn't work for my friends" is the first thing you will hear.
 
-## 3. Get the values in — two ways, the person's choice
+## 3. Get the values in — the person adds them in Flinger
 
-- **They add them in Flinger** (the dashboard's keys page, or its chat). Nothing passes through you. Offer this first.
-- **They give them to you, and you enter them:**
-  ```
-  python scripts/fling.py --secrets-file ~/flinger-keys.env      # NAME=VALUE per line, kept OUTSIDE the app folder
-  python scripts/fling.py --secret-env GOOGLE_CLIENT_SECRET      # value taken from your environment
-  python scripts/fling.py <app-folder> --secrets-file ~/flinger-keys.env   # …together with the deploy
-  ```
-  Flinger encrypts them, injects them into the app and rebuilds it so they take effect (about a minute). It works before the
-  app is claimed (your poll secret authorises it) and after (your signed-in session does).
-
-Rules for the values: **never print or repeat them back, never write them into code, a README or the app folder** (`.env`
-files are left out of the upload anyway), never put them in a commit or a chat message you keep. If you must type one on the
-command line, tell the person it lands in shell history; `--secrets-file` or `--secret-env` avoid that.
+The person adds every value themselves, in Flinger (the dashboard's Manage → Keys page). Nothing passes through you: **never ask them to paste or type a key, secret, token or password into this chat**, and if one is offered, don't accept it or repeat it; tell them to add it in Flinger instead. Never write a value into code, a README or the app folder.
 
 ## 4. Email the app sends
 

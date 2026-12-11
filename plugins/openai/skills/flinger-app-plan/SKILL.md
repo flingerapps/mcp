@@ -21,47 +21,16 @@ model (or you, in the next turn) can build from, and that will deploy on Flinger
 "Lorem ipsum"; invent believable details and say so in one line); it already *works* on a phone; and it *closes the loop*
 (if people can send them anything, the owner has an obvious place to see it, and knows it before you finish).
 
-## 0. Can you reach Flinger at all? Then get the latest skill
+## 0. Check Flinger is connected
 
-**Flinger's own tools come first.** If this session has Flinger's connector tools (`deploy`, `status`, `list_apps`,
-`download`, `delete_app`, from the Flinger plugin or connector), they reach Flinger for you, even where a code sandbox has no
-network. Build the app's files as this skill says, then put them online with `deploy` (every file of the app; for a change
-to an app they already have, its `name`), check it with `status`, pick up an existing app's code with `download`, and delete
-only with `delete_app` after the person names the app. Don't probe or ask for network access then; everything else here
-still applies (`scripts/check.py` too, if you can run it).
+Flinger's connector tools (`deploy`, `status`, `list_apps`, `download`, `delete_app`) come with this plugin and do all the
+talking to Flinger. Build the app's files as this skill says, then put them online with `deploy` (every file of the app; for
+a change to an app they already have, its `name`), check it with `status`, pick up an existing app's code with `download`,
+and delete only with `delete_app` after the person names the app.
 
-```
-python scripts/fling.py --probe
-```
-
-**ONLINE** → carry on. **OFFLINE** (exit code 3) → this environment can't make web requests to Flinger. Putting the
-app online needs that, so **getting network access is part of the job: try to get it, ask once, then decide.**
-
-1. **Ask your own tool for it.** Most coding apps (Codex, Claude Code, Cursor and others) block the network inside a sandbox
-   but let you ask for permission. Run the probe again so that the tool's approval prompt appears (request network access or
-   to run outside the sandbox), with one plain reason: "To put your app online I need to reach Flinger at <the host in the
-   OFFLINE message>. Please allow it." If it is approved, the probe says ONLINE and you carry on.
-2. **If only the person can switch it on** (a setting such as network access or allowed domains): ask ONCE, in plain words,
-   naming only that one Flinger address, never "allow everything" and never to turn protections off. Wait for their yes,
-   then run the probe once more.
-   **If neither exists** (for example a chat in the browser whose code sandbox has no network and no setting to change it,
-   such as ChatGPT on the web), do NOT ask and do not suggest the person can fix it: go straight to 3.
-3. **No, can't, or still OFFLINE → stop asking.** Decide this ONCE and don't try again:
-   - skip `sync.py` and `contract.py`; use the bundled rules in `reference/contract.md` (say in one line they may be out of date);
-   - build the app and run `scripts/check.py` as normal, but skip step 6: **the app can't be put online from here**;
-   - tell the person plainly that it is built but not online yet, and that putting it online takes one command from any
-     terminal that can reach the internet — no account needed: `python scripts/fling.py <app-folder>` (from this skill's
-     folder, or by running this skill in Claude Code). If you can create a downloadable file here, give them the app as a .zip (or the single `index.html`) to download, not only code to copy. Say that apps nobody claims are taken down after 1 hour;
-   - **never** offer to open links or reach their computer, and never retry in a loop. If you have no shell at all,
-     treat it as OFFLINE without probing.
-
-```
-python scripts/sync.py
-```
-
-The skill updates itself from Flinger instead of being reinstalled. If the output says **SKILL.md
-CHANGED**, read this file again from the top before doing anything else — what you have is out of date.
-It's quick, it's silent when nothing changed, and offline it just uses the installed copy.
+If those tools aren't there, Flinger isn't connected yet: ask the person once to connect Flinger and sign in (the plugin's
+Connectors tab, or `/mcp` in Claude Code). Until they do, still build the app, say plainly that it is built but not online
+yet, and give them the files.
 
 <!-- /agent-only -->
 
@@ -133,7 +102,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10b`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10d`.
 
 ## 3. Decide the shape
 

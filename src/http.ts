@@ -128,7 +128,7 @@ export function setupPage(opts: HttpOptions): string {
     "",
     "- Title: Flinger",
     "- Short description: Business hosting from your AI assistant: deploy sites and web apps, update them live, check status, pick up their code.",
-    "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, see your plan and usage, pick up an app's latest code to keep building it, and delete an app when you ask (it checks with you first, by name), all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools.",
+    "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, see your plan and usage, pick up an app's latest code to keep building it, get a design review with other looks to choose from, and delete an app when you ask (it checks with you first, by name), all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools.",
     "- Website: https://flinger.ai/mcp/",
     "",
     "## Connect",
@@ -143,6 +143,10 @@ export function setupPage(opts: HttpOptions): string {
     `- Scopes: ${a.scopes_supported.join(" ")}`,
     `- Discovery: ${a.issuer}/.well-known/oauth-protected-resource and ${a.issuer}/.well-known/oauth-authorization-server`,
     "",
+    "## Building a new site",
+    "",
+    ...FLOW_LINES,
+    "",
     "## Tools",
     "",
     ...TOOL_LINES,
@@ -154,12 +158,22 @@ export function setupPage(opts: HttpOptions): string {
 
 // one list for the setup page and llms.txt, so the two never disagree about what the connector can do
 const TOOL_LINES = [
+  "- design_guide (read-only): Flinger's design guide, to read before building: what to ask the person first, looks to pick from, and what makes a page look generated. Input: optional runtime (static, react or next).",
   "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region, new (true when the person chose a separate app over updating one) and always_on (true when Flinger asked whether to run it as an always-on app and the person said yes). Returns the address and app id.",
   "- status (read-only): is one app live, building or failed. Input: app (name, address or id).",
   "- list_apps (read-only): every app in the account, with ids.",
   "- account (read-only): the account's plan, limits and usage.",
   "- download (read-only): the latest deployed code of an app, to keep building it. Input: app. Secrets are never included.",
+  "- design_review (read-only): checks a live app at phone, tablet and desktop width, scores it out of 100, says what to fix and suggests other looks, shown as picture cards where the AI app supports them. Input: app, optional fresh (true to scan again).",
   "- delete_app (destructive): delete an app for good. Input: app, then confirm (its exact name) once the person agrees.",
+];
+
+// the order a new site goes in, so an assistant that reads only this page still asks first and reviews after
+const FLOW_LINES = [
+  "1. Call design_guide, and ask the person only what their request hasn't already answered: what it should do, who it's for, whether people sign in, and how it should look.",
+  "2. Build the files, then call deploy.",
+  "3. Give the person the link.",
+  "4. Call design_review, show them the score and the other looks, and ask which they'd like. Change the look only if they pick one.",
 ];
 
 /**
@@ -192,6 +206,10 @@ export function llmsTxt(opts: HttpOptions): string {
       "Claude can't add a connector by itself here; the person clicks Connect.",
     "- Claude Code plugin (connector plus Flinger's skills): `/plugin marketplace add flingerapps/mcp`, then " +
       "`/plugin install flinger@flinger`.",
+    "",
+    "## Building a new site",
+    "",
+    ...FLOW_LINES,
     "",
     "## Tools",
     "",

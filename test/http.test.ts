@@ -324,3 +324,15 @@ test("every tool states all three hints, as OpenAI's review requires", async () 
     s.server.close();
   }
 });
+
+test("the setup page and llms.txt name every tool the connector offers", async () => {
+  const s = await serve();
+  try {
+    const page = await (await fetch(s.url.replace("/mcp", "/"))).text();
+    const llms = await (await fetch(s.url.replace("/mcp", "/llms.txt"))).text();
+    for (const name of ["design_guide", "deploy", "status", "list_apps", "account", "download", "design_review", "delete_app"])
+      for (const body of [page, llms]) assert.ok(body.includes(`- ${name} (`), name);
+  } finally {
+    s.server.close();
+  }
+});
