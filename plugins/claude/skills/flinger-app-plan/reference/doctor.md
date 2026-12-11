@@ -6,21 +6,8 @@ fault it is, make the smallest change, check it, try again. Most failures are on
 
 ## 1. Get the evidence
 
-```
-python scripts/fling.py --doctor <app-folder>
-```
-
-(`fling.py` prints the same automatically when a deploy fails.) You get:
-
-- **State and stage** — did it fail **building** (`build`) or build fine and crash **on start** (`start`)?
-- **What Flinger recognises** — a title, the cause and the fix, for failures Flinger has met before. Believe it.
-- **Whose fault** — if it says the problem is on **Flinger's side**, the deploy ran older Flinger code. Do not change
-  the app to chase it. Tell the person in one plain sentence and try again later.
-- **The exact change** — when the log names a known cause (a missing module, a trailing comma in JSON…), the edit.
-- **The end of the log** — the last 80 lines, with tokens, keys, passwords, emails and addresses already masked.
-
-No log? A deploy that never reached the host has none — the reason is in the upload reply. A deploy that is still
-queued has nothing to read yet; wait, or tell the person Flinger's worker hasn't started it.
+Call `status` for the app: it says whether it is live, building or failed, with what Flinger found. If it says the problem
+is on Flinger's side, don't change the app: say so in one plain sentence.
 
 ## 2. Read the log like a doctor
 
@@ -73,7 +60,7 @@ runtime log as well as the build log.
 
 1. Make the **smallest** change that addresses the first error. Don't rewrite the app.
 2. `python scripts/check.py <app-folder>` — the same checks Flinger enforces.
-3. `python scripts/fling.py <app-folder>` again. Signed in, it **updates** the same app; unsigned, it makes a **new**
+3. Call `deploy` again with the app's `name`. Signed in, it **updates** the same app; unsigned, it makes a **new**
    unclaimed app with a new claim link — say so.
 4. If it still fails, run `--doctor` again and read the new first error. A *different* error means you made progress.
 

@@ -1,6 +1,7 @@
 // The tools. Handlers return plain text written for the model to repeat to a person. delete_app (5 Dec) destroys a
 // live app, so it is locked three ways: a first call that only describes, a `confirm` that must be the app's own name,
 // and Flinger itself, which takes it only from a tool the person signed in (never the account key).
+import { createHash } from "node:crypto";
 import * as path from "node:path";
 import { matchApps, type App } from "./apps.js";
 import { FlingerClient, FlingerError } from "./client.js";
@@ -137,6 +138,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
     const before: App[] | undefined =
       c.mayHaveAccount && name ? await findApps(c, name).then((f) => f.hits, () => undefined) : [];
 
+    const caller = claimOwner(d); // read before the deploy, which may hand back a new agent key
     const res = await c.request<any>("POST", "/v1/fling", {
       body: {
         files: got.files, name, region: a.region, built_with: builtWith(d.host),
@@ -147,7 +149,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       },
     });
     if (res.agent_key) c.agentKey = res.agent_key;
-    if (!d.hosted && res.claim_id && res.poll_secret) lastClaim = { claim_id: res.claim_id, poll_secret: res.poll_secret, name };
+    if (res.claim_id && res.poll_secret) rememberClaim(caller, { claim_id: res.claim_id, poll_secret: res.poll_secret, name, fqdn: res.fqdn });
 
     if (res.action === "need_region_choice") {
       const opts = (res.needs_region ?? []).map((r: any) => `- ${r.id}: ${r.label}${r.default ? " (default)" : ""} — ${r.detail}`).join("\n");
@@ -240,8 +242,8 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
     const id = res.tenant_id || old?.tenant_id;
     if (d.hosted && id) lines.push(`App id: ${id} (pass it to status to check this app).`);
     const broke = status.failed || status.state === "ROLLED_BACK";
-    // said here because an instruction read before building is forgotten by now. Not for a hosted unclaimed app: it can't be reviewed.
-    if (!broke && !(d.hosted && res.claim_url))
+    // said here because an instruction read before building is forgotten by now
+    if (!broke)
       lines.push("First give the person the link. Then, once it is live, call `design_review` for this app and tell them what it says. If it lists other looks, ask which they'd like; if it lists only small improvements, keep the current look and offer just those.");
     return { text: lines.join("\n"), isError: broke };
   } catch (e) {
@@ -583,9 +585,38 @@ export { address };
 
 // ── design_review ─────────────────────────────────────────────────────────────────────────────────────────────
 // Pilot opens the live app at a phone, tablet and desktop width and answers with a score, what to fix and other looks to try
-// (2 on Free or unclaimed, 5 on Pro). An unclaimed app is asked about with its claim and poll secret, kept from the last deploy.
-// Never on the hosted server: one process serves everybody, so a remembered claim would be another person's app.
-let lastClaim: { claim_id: string; poll_secret: string; name?: string } | undefined;
+// (2 on Free or unclaimed, 5 on Pro). An unclaimed app is asked about with its claim and poll secret, kept from its deploy.
+// The hosted server is one process serving everybody, so claims are kept per caller: nobody is ever answered with another's.
+interface Claim { claim_id: string; poll_secret: string; name?: string; fqdn?: string; at: number }
+const claims = new Map<string, Claim[]>(); // caller → their unclaimed deploys, newest last
+const CLAIM_MS = 60 * 60 * 1000; // an unclaimed app is taken down after about an hour
+const MAX_CALLERS = 1000;
+
+/** Whose claim it is. Hosted: a hash of the credential that came with the request. Local: the one person running it. */
+function claimOwner(d: Deps): string | undefined {
+  if (!d.hosted) return "local";
+  const credential = d.client.key ?? d.client.agentKey;
+  return credential ? createHash("sha256").update(credential).digest("hex") : undefined;
+}
+
+const liveClaims = (owner: string | undefined) => (owner ? (claims.get(owner) ?? []).filter((c) => Date.now() - c.at < CLAIM_MS) : []);
+
+function rememberClaim(owner: string | undefined, claim: Omit<Claim, "at">): void {
+  if (!owner) return;
+  const kept = [...liveClaims(owner), { ...claim, at: Date.now() }].slice(-5);
+  claims.delete(owner); // re-inserted, so the map's first key is always the caller idle longest
+  claims.set(owner, kept);
+  if (claims.size > MAX_CALLERS) claims.delete(claims.keys().next().value!);
+}
+
+/** The caller's newest unclaimed deploy, or the newest one `wanted` names (its name or address). */
+function findClaim(d: Deps, wanted?: string): Claim | undefined {
+  const mine = liveClaims(claimOwner(d)).reverse();
+  if (!wanted) return mine[0];
+  const plain = (s?: string) => (s ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const w = plain(wanted);
+  return mine.find((c) => [plain(c.name), plain(c.fqdn), plain(c.fqdn).split(".")[0]].includes(w));
+}
 
 export function formatDesignReview(r: any, hosted?: boolean): string {
   if (!r?.available) return `Pilot can't review this yet: ${r?.why ?? "try again in a minute"}.`;
@@ -626,8 +657,16 @@ async function lookPictures(d: Deps, tenantId: string, looks: any[]): Promise<No
 export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }): Promise<ToolResult> {
   try {
     const query = a.fresh ? { fresh: "true" } : undefined;
+    let claim = findClaim(d, a.app);
+    let app: App | undefined;
     if (a.app && d.client.mayHaveAccount) {
-      const app = await resolveApp(d.client, a.app);
+      // the account first: once claimed, the app is there and its looks come with pictures
+      app = await resolveApp(d.client, a.app).catch((e) => {
+        if (!claim) throw e;
+        return undefined;
+      });
+    } else if (!d.client.mayHaveAccount && !d.hosted) claim ??= findClaim(d);
+    if (app) {
       const r = await d.client.request<any>("POST", `/v1/account/apps/${app.tenant_id}/design-review`, { query });
       const text = formatDesignReview(r, d.hosted);
       if (!r?.available || !r.options?.length) return ok(text);
@@ -649,8 +688,8 @@ export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }
         },
       };
     }
-    if (!d.hosted && lastClaim && (!a.app || !d.client.mayHaveAccount)) {
-      const r = await d.client.request<any>("POST", `/v1/fling/${lastClaim.claim_id}/design-review`, { query, headers: { "x-poll-secret": lastClaim.poll_secret } });
+    if (claim) {
+      const r = await d.client.request<any>("POST", `/v1/fling/${claim.claim_id}/design-review`, { query, headers: { "x-poll-secret": claim.poll_secret } });
       return ok(formatDesignReview(r, d.hosted));
     }
     if (!d.client.mayHaveAccount) return { text: d.hosted ? NO_KEY_HOSTED : NO_KEY, isError: true };

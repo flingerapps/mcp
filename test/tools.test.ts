@@ -355,3 +355,27 @@ test("a hosted design_review never uses a claim remembered from somebody's deplo
   assert.ok(r.isError);
   assert.match(r.text, /Pass `app`/);
 });
+
+test("a hosted unclaimed deploy can be reviewed by the person who made it, and by nobody else", async () => {
+  const routes: Route[] = [
+    (u, i) => (i.method === "POST" && u.pathname === "/api/v1/fling"
+      ? { body: { ok: true, fqdn: "numbers.flinger.app", claim_id: "c9", poll_secret: "ps9", claim_url: "https://go.test/#/claim/c9", plan_full: true } } : undefined),
+    (u) => (u.pathname === "/api/v1/fling/c9" ? { body: { live: true, fqdn: "numbers.flinger.app" } } : undefined),
+    (u) => (u.pathname === "/api/v1/fling/c9/design-review" ? { body: { available: true, score: 71, address: "numbers.flinger.app" } } : undefined),
+    (u) => (u.pathname === "/api/v1/account/apps" ? { body: { apps: [] } } : undefined),
+  ];
+  const mine = mock(routes, "owner-key");
+  const deployed = await tools.deploy({ ...mine.deps, hosted: true }, { files: { "index.html": "x" }, name: "numbers" });
+  assert.match(deployed.text, /First give the person the link[\s\S]*design_review/);
+  for (const app of [undefined, "numbers", "https://numbers.flinger.app/"]) {
+    const r = await tools.designReview({ ...mine.deps, hosted: true }, { app });
+    assert.ok(!r.isError, r.text);
+    assert.match(r.text, /71 out of 100/);
+  }
+  const other = mock(routes, "someone-else");
+  for (const app of [undefined, "numbers"]) {
+    const r = await tools.designReview({ ...other.deps, hosted: true }, { app });
+    assert.ok(r.isError);
+  }
+  assert.ok(!other.calls.some((c) => c.url.pathname.includes("/c9")));
+});

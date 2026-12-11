@@ -1,6 +1,6 @@
 # Flinger deploy rules — fallback copy
 
-_Bundled from 2026-12-10d. The live contract at https://go.flinger.ai/api/v1/capabilities?format=text always wins._
+_Version 2026-12-10d._
 
 ## What Flinger runs — choose only from this
 
@@ -67,7 +67,7 @@ a Deno app, a .NET app, an Elixir app, a Java app, a Laravel app, a PHP app, a R
   Other providers (Facebook: FACEBOOK_APP_ID / FACEBOOK_APP_SECRET) are the person's own: read their keys from the environment, EMPTY in .env.example, build the callback from the request host.
 
 **Notifications** — Web notifications to people who said yes, even with the tab closed — through Flinger's Firebase, nothing to set up.
-  In the page add <script src="/__flinger/push.js" defer></script>, then from a click (never on load) call Flinger.push.enable({userRef: <your signed-in user's id, optional>}) — it asks the visitor and resolves {ok, reason}; also Flinger.push.status(), .disable() and .identify(userRef) after sign-in. Do NOT write a service worker or add Firebase. From the server: POST the push address Flinger puts in the app's environment, with Authorization: Bearer and the push key from the environment (their exact variable names are in Flinger's live rules (GET https://go.flinger.ai/api/v1/capabilities?format=text, the notifications section)) and JSON {title, body, url, icon, tag, user_ref} (user_ref left out = everyone). Flinger supplies both variables — never list them in .env.example. A site with no server sends from Flinger → Manage → Notifications.
+  In the page add <script src="/__flinger/push.js" defer></script>, then from a click (never on load) call Flinger.push.enable({userRef: <your signed-in user's id, optional>}) — it asks the visitor and resolves {ok, reason}; also Flinger.push.status(), .disable() and .identify(userRef) after sign-in. Do NOT write a service worker or add Firebase. From the server: POST the push address Flinger puts in the app's environment, with Authorization: Bearer and the push key from the environment (both are named FLINGER_PUSH_ followed by URL and by KEY) and JSON {title, body, url, icon, tag, user_ref} (user_ref left out = everyone). Flinger supplies both variables — never list them in .env.example. A site with no server sends from Flinger → Manage → Notifications.
   Explain why before asking, and treat denied or unsupported quietly (an iPhone only supports it once the app is on the Home Screen). A strict Content-Security-Policy must allow https://www.gstatic.com for scripts.
 
 **Email** — Sign-in, confirmation and reset emails are sent for you; any other email is the app's own.
@@ -137,7 +137,6 @@ a Deno app, a .NET app, an Elixir app, a Java app, a Laravel app, a PHP app, a R
 - [ ] Runtime: server → the start command it names exists as that exact script.
 - [ ] The build writes anywhere but the default → FLING.md says `Output: <folder>`.
 - [ ] The first screen renders with no data yet — nothing reads a field of data that hasn't arrived.
-- [ ] If you can send web requests: POST {"files": {"path": "text"}} to https://go.flinger.ai/api/v1/preflight and fix every must_fix until the verdict is ready. Send User-Agent: flinger-skill (without one: 403, error 1010).
 - [ ] No secret in client code. Anything named VITE_*, NEXT_PUBLIC_* or PUBLIC_* is public — it ships in the bundle. Read secrets server-side only.
 - [ ] Every page opens on a direct visit and on a refresh.
 - [ ] FLING.md is present and its first line is the Runtime line.
@@ -150,4 +149,4 @@ a Deno app, a .NET app, an Elixir app, a Java app, a Laravel app, a PHP app, a R
 
 In your own words — warm, short, no jargon — tell them: it's ready; if you could run commands, give them the live link and the claim link; if not, a .zip to upload at go.flinger.ai; for any change, come back to this chat and put the new version up the same way (same link, data kept); and Flinger keeps the previous version, so they can go back.
 
-*Flinger contract 2026-12-10d — fetched from `/v1/capabilities`, generated from the platform's own code.*
+*Flinger contract 2026-12-10d.*

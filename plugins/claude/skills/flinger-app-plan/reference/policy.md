@@ -49,19 +49,16 @@ leave out the part that makes it one of these. That is the same as building it.
 **Plus (the beta).** While the beta runs, every account that has signed in and claimed an app is on **Plus**: any number of
 apps, with or without a server side, and the Flinger banner stays. Plus is not something anyone picks or buys. People outside
 the beta, and every unclaimed link, stay on Free or Pro, and the limits above and below apply to them in full. So:
-`fling.py --account` saying "Plus plan" means no app limit; "Free plan" or "Pro plan" means the table above. (An admin can raise
-one account's numbers; `--account` always prints the numbers that account really has.)
+The `account` tool says which plan they are on and the numbers that account really has: "Plus" means no app limit.
 
 "Pages-only" is a menu, a portfolio, a landing page — what the browser shows as it is. "A server side" is anything that
 needs something running behind the page: sign-ins with their own accounts, orders saved in a database, an API.
 
-**Plan around it, without asking.** Assume the person starts with an unclaimed link, which is Free. The ONLY way to know
-more is `python scripts/fling.py --account`, which prints the account and its plan; so if you can run commands, run it
-BEFORE you choose what to build. Never ask the person which plan they are on: most can't answer. Then:
+**Plan around it, without asking.** Assume the person starts with an unclaimed link, which is Free. To know more, call `account` before you choose what to build. Never ask the person which plan they are on: most can't answer. Then:
 
 - Signed in and the plan covers a server side (accounts, a database, an API): build the full version.
 - Signed in but the plan is FULL (no room for another app, or for this kind): **build it anyway and fling it.** Flinger puts it up as an
-  unclaimed app and says so (`fling.py` prints "your plan is full … I put it up as an unclaimed app"). Give the person the claim link
+  unclaimed app and says so . Give the person the claim link
   and tell them in one line: they open it, see their plan options (or free some room), and the app is theirs straight after. Don't stop,
   don't ask them to delete something first, and don't shrink the app to fit.
 - Anything else (a chat with no tools, a tool that isn't signed in, or Free): build what the idea needs and put it online
@@ -71,15 +68,6 @@ BEFORE you choose what to build. Never ask the person which plan they are on: mo
 - In a chat with no tools, an app with sign-in or a database is handed over like any other, with one added line before the
   files: "This one has sign-in and a database, so you'll need to sign in at go.flinger.ai first. If Flinger says your plan
   doesn't cover it, come back and I'll make the simpler version."
-
-## How many unclaimed apps one tool may leave up
-
-Flinger tells your tool apart by a key it keeps (you don't handle it). Until a person claims an app, one tool may have
-3 unclaimed apps up at once and 5 a day, and one network 6 and 10 a day. If Flinger says you've hit that, stop and tell the
-person: **the app goes to them as a zip** (`fling.py` makes it beside the folder; if you can't run it, write the files and zip
-them yourself): they open https://go.flinger.ai and choose "Upload a .zip or file". Or they **open one of the claim links**
-(and tick "sign in the tool that sent it"), or wait an hour. Don't try again in a loop, and don't look for another way in. Once they've claimed an app and ticked that box, the tool is tied to their
-account: later flings go straight into it, under their plan, with no new claim link.
 
 ## Flinger's free AI is for claimed apps
 

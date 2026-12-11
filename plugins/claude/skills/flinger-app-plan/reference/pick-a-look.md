@@ -8,18 +8,6 @@ Offer it once, in plain words: "Want to see three different looks for your <main
 an app with nothing to look at, and never offer it before the app is live and working. An unclaimed app comes down after an
 hour: say so and let them claim it first, so the pick isn't lost.
 
-## 0. Ask Flinger to look first (when you can reach it)
-
-Pilot, Flinger's own checker, opens the live app at a phone, a tablet and a desktop width and measures it. Once the app is live, the
-status reply you already poll (`GET /v1/agent/apps/<id>`, or `GET /v1/fling/<claim id>` with the poll secret) carries a `design` block:
-`looking` (ask again in 20 seconds) then `ready`. Or ask directly: `POST /v1/agent/apps/<id>/design-review` (`X-Flinger-Agent`) or
-`POST /v1/fling/<claim id>/design-review` (`X-Poll-Secret`); `?fresh=true` re-scans. It gives a score out of 100, what to fix first
-(each with the fix) and, the first time only, other looks, each with a prompt for the look, layout and motion (what the app does stays): 2 on Free or unclaimed,
-5 on Pro. After you apply one, ask once more. Every later review lists only small improvements to the look they chose: make those, and don't redesign or offer other looks unless the person asks. When it carries an `upsell`, tell the person that line as it is. It measures, it doesn't judge taste: say so.
-
-- Fix the things marked `fix` before showing options, then use its looks as A, B and C in the page below.
-- No way to reach it (a plain chat, a private app, Pilot away): skip this step and build the three looks yourself.
-
 ## 1. Build one page with the three looks
 
 One self-contained `looks/index.html`, **beside the app's folder, never inside it** (it is not part of the app and is never

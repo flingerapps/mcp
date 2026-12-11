@@ -48,7 +48,7 @@ Or say it needs a Vite + React build and let the person choose. Never switch the
 
 On Vite or Next landing pages, React Bits and Vengeance UI are the default for the one signature effect. Choose
 components whose `dependencies` fit the page's single animation engine and the budget. Never run `motion` and GSAP on one page.
-`motion-plus` (Motion+) is a paid product: never import it, never run `npx motion-ai --plus`.
+`motion-plus` (Motion+) is a paid product: never import it.
 
 ## 3. Rules that always apply
 
@@ -59,19 +59,17 @@ components whose `dependencies` fit the page's single animation engine and the b
   charged a fee of any kind to use your product or gain access to any part of it" (the numbered terms don't say it). So: use GSAP
   only when `motion` genuinely cannot do the job **and the app charges nobody for access** (a booking fee, a membership, a
   paywall). A React Bits or Vengeance UI piece that pulls in `gsap` is GSAP too.
-- **Commands run while you write the app, never in Flinger's build.** `npx shadcn add ...` copies source into the app's own
-  folder. The build itself never signs in, never fetches from a registry or CDN, never needs the network. On a static page
+- **Nothing is fetched while the app builds** except the packages in `package.json`, each pinned to an exact version. On a static page
   save the library file into the app's folder, don't load it from a CDN. Pin every package to an exact version in `dependencies`.
 - **The colours, spacing and motion come from the app's tokens**, not the library's demo values. Wrap or extend the app's own
   Button and Card; never add a second one. Reduced motion shows a finished still page.
 - **Keep a record.** List every library the app uses in a `THIRD-PARTY.md` at its root: name, source URL, licence, copyright
   line, and the licence text for MIT and Commons Clause code (for Uilora, a link to its terms). `motion` and GSAP too. The
   install commands copy the code without its licence file, so this is what keeps the notice with the app.
-  `python scripts/check_licences.py <app-folder>` fails when a library is in use but missing from it (`check.py` runs it as a warning).
 - **Never redistribute.** React Bits and Animate UI (MIT + Commons Clause) and Uilora's terms forbid passing the components on as
   such. Their code may live in a person's own app and nowhere else: not in Flinger's sample apps, templates, starters or kits, and
   not in any public "view source", gallery or remix feature. The same rule is applied to every copied-in library here, so
-  nothing is checked case by case. For a sample or template: `python scripts/check_licences.py <folder> --shared`.
+  nothing is checked case by case.
 
 ## 4. The conditions, per library
 

@@ -3,13 +3,9 @@ name: flinger-findable
 description: Make a claimed Flinger app findable — by Google and by the AI assistants people now ask (ChatGPT, Claude, Perplexity). Adds robots.txt, sitemap.xml, llms.txt, structured data, an FAQ and local-search details, then re-flings the app. Use after somebody has claimed an app on Flinger, or when they ask to get their site on Google, show up in search or AI answers, do SEO, or "be found near me". Not for apps that are still unclaimed — Flinger hides those from search on purpose.
 ---
 
-> **Plugin edition.** This copy has no `scripts/` folder, so wherever the text below says to run a script, use Flinger's
-> connector tools instead: `deploy` in place of `fling.py` (send every file of the app; to change an app they already have,
-> pass its `name`), `status` to check an app, `download` to pick up an existing app's code, `delete_app` to delete one.
-> Skip `--probe`, `sync.py` and `contract.py` and read `reference/contract.md` for the rules. Skip `check.py`,
-> `check_licences.py` and `check_findable.py` and go through the "Before you finish" list in `reference/contract.md` by hand;
-> keep a `THIRD-PARTY.md` naming every UI library the app uses (`reference/ui-libraries.md`), which Flinger's pre-flight also asks for. Ignore `--sign-in`,
-> `--key` and `--account`: the person is already signed in to Flinger through the connector.
+> **Plugin edition.** Everything that touches Flinger goes through the Flinger connector's tools (`deploy`, `status`,
+> `list_apps`, `account`, `download`, `delete_app`). The rules for apps are in `reference/contract.md`. Where a reference file
+> mentions `fling.py`, use `deploy`; where it mentions `check.py`, go through the "Before you finish" list in the contract.
 
 # Make it findable
 
@@ -22,22 +18,10 @@ somebody's draft under a link that may die.
 Once a person has claimed it, it's theirs and permanent, and being found is the next thing worth doing.
 That's this skill.
 
-## 0. Get the latest version of this skill — every time
-
-```
-python scripts/sync.py
-```
-
-If it says **SKILL.md CHANGED**, read this file again from the top before continuing.
-
 ## 1. Make sure it's claimed
 
-Don't do this work for an unclaimed app; Flinger would hide it anyway. Check one of:
-
-- `python <flinger-app-plan>/scripts/fling.py --status` doesn't list the app as waiting;
-- the person tells you they claimed it;
-- on a live Flinger: `curl -sI https://<address>/ | grep -i x-robots-tag` prints **nothing**. If it
-  prints `noindex`, it's still unclaimed. Send them the claim link and stop.
+Don't do this work for an unclaimed app; Flinger would hide it anyway. `list_apps` shows the apps in their account; if
+this one isn't there, ask them to claim it first.
 
 ## 2. Ask two things, briefly
 
@@ -62,15 +46,9 @@ Read `reference/seo.md` and apply it to the app's real pages. In practice:
 Write facts the person gave you. **Never invent** an address, opening hours, prices or reviews. Leave a
 clearly marked gap and tell them, rather than guess.
 
-## 4. Check, then re-fling
+## 4. Check, then put it online
 
-```
-python scripts/check_findable.py <app-folder>
-python <flinger-app-plan>/scripts/fling.py <app-folder>
-```
-
-The second command updates the claimed app at the same address (it's signed in to their account after
-the claim). Then tell them, briefly:
+Call `deploy` with every file and the app's `name`, so it updates at the same address. Then tell them, briefly:
 
 - what was added, in plain words ("Google can now read your opening hours");
 - that search engines take days to weeks to pick it up, and that listing the site in Google Search
