@@ -12,7 +12,7 @@ const INSTRUCTIONS =
   "change is live until the app has been opened and checked. If Flinger refuses a deploy or asks a question, " +
   "fix the cause or ask the person; don't just retry. No sign-in is needed to deploy. To deploy into the person's " +
   "account (and update apps by name), use sign_in, or have them tick \"sign in the tool\" when claiming; it is remembered." +
-  " Before building a site or app, call `design_guide` and follow it. Once an app is live, `design_review` has Pilot score it and suggest other looks the person can choose; offer that, and show the looks.";
+  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero when the subject is a physical thing) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements.";
 
 const LIMITS =
   " With `path`, text files, images and fonts are uploaded; video, audio, PDF and other binary files are not. " +
@@ -70,7 +70,7 @@ const HOSTED_INSTRUCTIONS =
   "Use `deploy` only when the person asks to publish, host or update a site: it makes the app reachable by anyone " +
   "with the address. Always give them the address. After an update, don't say the change is live until the app has " +
   "been opened and checked. If Flinger refuses a deploy or asks a question, fix the cause or ask the person; don't just retry." +
-  " Before building a site or app, call `design_guide` and follow it. Once an app is live, `design_review` has Pilot score it and suggest other looks the person can choose; offer that, and show the looks.";
+  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero when the subject is a physical thing) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements.";
 
 /** The tools offered when served over HTTP (a remote connector): small, explicit, and all keyed to one account. */
 function registerHosted(server: McpServer, deps: tools.Deps): McpServer {

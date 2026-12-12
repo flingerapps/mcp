@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "flinger",
   "display_name": "Flinger",
-  "version": "0.2.16",
+  "version": "0.2.17",
   "description": "Business hosting from your AI assistant: deploy sites and web apps, update them live, check status.",
   "long_description": "Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up.\n\nWithout a key you get a claim link, and the app is removed after about an hour unless you claim it. Once you sign in (ask your assistant to sign in to Flinger, or tick \"sign in the tool\" when claiming), deploying the same name updates the same app.\n\nUploads text, images and fonts, and leaves common secret files on your computer. It is not a full secret scanner, so check your folder before publishing.",
   "author": { "name": "Flinger", "url": "https://flinger.ai" },
