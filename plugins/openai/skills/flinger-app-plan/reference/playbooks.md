@@ -10,46 +10,36 @@ Ask once (the intake questions; reuse anything already answered). If they send a
 don't ask more design questions than that. "You pick" means choose from their trade. Never ask about frameworks or hosting, and never suggest
 buying a library.
 
+<!-- canon:start -->
 ## Start from the client, not the category
-1. **List 8 to 12 things only this client has:** its name and what it means, its place, materials, colours, numbers, rituals, and the printed things
-   of its world (a ticket, a label, a menu board). The page's main idea and its memorable moment come from this list.
-2. **Write a one-line design read:** audience, product, mood, colour approach.
-3. **Name the kind of screen.** It decides how bold to be:
+LIST 8 to 12 THINGS ONLY THIS CLIENT HAS: the name and what it means, the place, the materials, colours, numbers, rituals, and the printed things of their world (a ticket, a label, a menu board). The page's main idea and its memorable moment come from this list, not from the category.
+WRITE A ONE-LINE DESIGN READ: audience, product, mood, colour approach.
 
-| Kind | For | How it behaves |
-|---|---|---|
-| Sell | landing, pricing, campaign | Bold, richly animated, one memorable moment. Choose the look yourself. |
-| Operate | dashboards, forms, settings, admin | Calm and fast. Sketch 2 or 3 directions with their content; they choose. |
-| Read | docs, articles | Type, line length and navigation first. Little motion. |
-| Showcase | portfolios | The work is the picture; the chrome stays quiet. |
-
-4. **Show a short plan, then build without waiting:** the sections, each section's colour, one or two scroll effects, the memorable moment.
+## The kind of screen, and a short plan
+NAME THE KIND OF SCREEN: sell (landing, pricing, campaign: bold and richly animated), operate (dashboard, form, admin: calm and fast; sketch 2 or 3 directions with their content and let them choose), read (docs, articles: type first), or showcase (portfolio: the work is the picture, the chrome stays quiet).
+SHOW A SHORT PLAN, then build without waiting: the sections, each section's colour, one or two scroll effects, the memorable moment.
 
 ## Build from tokens up
-1. Design tokens: colours, type, spacing, radius, shadows, motion durations, in one token file.
-2. Shared components: button, input, card, modal, toast, nav. Pages never restyle these one-off.
-3. Page shell and background.
-4. Fonts, with fallbacks.
-5. Screens last, fixing only styles that bypass the shared components.
-
-Replace every library component's own colours, spacing and durations with your tokens. One animation engine per page: don't mix `motion` and GSAP,
-and check a component's dependencies before installing it.
+BUILD IN THIS ORDER: design tokens (colours, type, spacing, radius, shadows, motion durations); shared components (button, input, card, modal, toast, nav); the page shell and its background; fonts, with fallbacks; screens last, which never restyle a shared component one-off. Replace every library component's own colours, spacing and durations with your tokens. One animation engine per page: never mix `motion` and GSAP.
 
 ## Landing-page craft
-- **Interactive:** sections answer hover, press, scroll or drag. Strongly recommended for a page that sells, never for the sake of it.
-- **Colour:** whole bands of palette colour rather than scattered accents. A gradient needs a job: joining two sections' colours, a corner glow, a closing glow, a sheen.
-- **Type:** typefaces chosen for this client; the headline and the key numbers can be the picture.
-- **Motion:** one orchestrated moment, not a fade-up on every section. Ease `cubic-bezier(0.16, 1, 0.3, 1)`. Animate only `transform`, `opacity`, `filter`, `clip-path`.
-- **Smooth scroll:** Lenis with `lerp: 0.1`, `syncTouch` off, `anchors: true`, synced to the animation engine; off under reduced motion.
-- **Content:** real prices, hours, photos and answers.
+ON A LANDING PAGE: sections answer hover, press, scroll or drag (strongly recommended, never for its own sake). Use whole bands of palette colour rather than scattered accents. Make the headline or the key numbers the picture. Use a gradient only with a job (joining two sections' colours, a corner glow, a closing glow). One orchestrated moment, not a fade-up on every section: ease cubic-bezier(0.16, 1, 0.3, 1), animate only transform, opacity, filter and clip-path. Smooth scroll (Lenis, lerp 0.1, syncTouch off, anchors on) is for landing pages only and off under reduced motion. Use real prices, hours, photos and answers.
+
+## A 3D product on a showcase page
+A 3D PRODUCT is allowed on a showcase or sell page only, never on a working tool, and only when no approved library draws the client's own object. Draw it in code as ONE WebGL2 canvas (about 350 lines is normal: a lathe shape, a painted label, a lighting shader) that travels through the sections with the scroll and answers drag or pointer. Rules: one canvas; pixel ratio at most 1.75; nothing drawn while the tab is hidden; the first screen still under 100 KB of CSS and JavaScript; if WebGL2 is missing the canvas hides and every section's copy stands on its own; under reduced motion no spin, fizz, smooth scroll or pinned scene. Never a stock or generic 3D render.
+
+## Real brands
+A drawn product of a real company stays a local concept, never published, unless the person owns the brand or is licensed to use it.
+
+## Installing libraries
+Install libraries from npm, or save their release files inside the app (a Flinger build can't fetch from a CDN while running). Never paste a library's source into your own files, never load one from a CDN, never use one in a Flinger sample or template, pin exact versions, and add a line to THIRD-PARTY.md the moment you install one. The one exception to "don't hand-roll": the single signature effect on a showcase page, when no approved library draws the client's own object.
+
+## Look and fix before you fling
+BEFORE YOU FLING, if you can open a browser, screenshot the page at 320, 390, 1024 and 1440 px wide and fix what you see (overlaps, a headline covered, sideways scroll, a broken short screen): at most two rounds. Then fling it.
 
 ## Before hand-over
-- Works and looks right from 320 to 1920px wide; checked in light and dark if it has both.
-- Every screen has its states: loading skeleton, empty, broken image, load error with "Try again", a message per form field, a confirmation for every action.
-- Text contrast 4.5:1 (3:1 for large text and control borders); a visible `:focus-visible` ring on every control.
-- Under reduced motion the page is complete and still, smooth scroll and scroll effects included.
-- At most 100 KB of CSS and JavaScript (gzipped) on the first screen; WebGL, canvas and video load after first paint. No layout jump while loading.
-- Libraries credited in `THIRD-PARTY.md` (`reference/ui-libraries.md`).
+CHECK BEFORE HAND-OVER: it works and looks right from 320 to 1920 px wide, in light and dark if it has both. Every screen has its states: loading skeleton, empty, broken image, load error with "Try again", a message per form field, a confirmation for every action. Text contrast is 4.5:1 (3:1 for large text and control borders) with a visible focus ring on every control. Under reduced motion the page is complete and still. At most 100 KB of CSS and JavaScript (gzipped) load with the page, WebGL, canvas and video load after first paint, and nothing jumps while it loads (layout shift under 0.1).
+<!-- canon:end -->
 
 # Part 2: If the design review says X, do Y
 
