@@ -200,8 +200,9 @@ export function createServer(deps: tools.Deps): McpServer {
         "Put a website or web app online (publish, host, make it live) with Flinger and return its address. " +
         "Pass `path` (the project folder) or `files`. " +
         "When this tool is signed in (sign_in, or the person claimed an earlier app and signed the tool in) or FLINGER_KEY is set, " +
-        "the same `name` as an existing app updates that app at the same address. Otherwise every deploy makes a new unclaimed " +
-        "app, taken down after about 1 hour unless the person claims it with the link returned." + LIMITS,
+        "the same `name` as an existing app updates that app at the same address. Otherwise it makes an unclaimed app, taken " +
+        "down after about 1 hour unless the person claims it with the link returned; deploying again from this tool with the " +
+        "same `name` before then updates it at the same address and claim link." + LIMITS,
       inputSchema: {
         path: z.string().optional().describe("Absolute path to the project folder"),
         files: z.record(z.string(), z.string()).optional().describe("Alternatively, { relativePath: textContent }"),

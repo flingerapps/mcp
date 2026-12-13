@@ -141,7 +141,7 @@ In a browser chat that can't add a connector, copy **flinger.md** from [fling.md
 |---|---|---|
 | Where the app goes | A new **unclaimed** app, with a claim link | Straight into your Flinger account |
 | How long it stays | About 1 hour unless you claim it | Under your account's plan |
-| Deploying again | Makes another new app | Updates the app with the same name |
+| Deploying again | Updates the waiting app with the same name (same address and claim link) | Updates the app with the same name |
 | Checking status, logs | Not available | Available |
 | Rollback, keys, downloading code, deleting | Not available | Available |
 

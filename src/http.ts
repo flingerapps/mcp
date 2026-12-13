@@ -159,7 +159,7 @@ export function setupPage(opts: HttpOptions): string {
 // one list for the setup page and llms.txt, so the two never disagree about what the connector can do
 const TOOL_LINES = [
   "- design_guide (read-only): Flinger's design guide, to read before building: what to ask the person first, looks to pick from, and what makes a page look generated. Input: optional runtime (static, react or next).",
-  "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region, new (true when the person chose a separate app over updating one) and always_on (true when Flinger asked whether to run it as an always-on app and the person said yes). Returns the address and app id.",
+  "- deploy (write): put an app online or update it. Input: files { path: content }, optional name, region, new (true when the person chose a separate app over updating one) and always_on (true when Flinger asked whether to run it as an always-on app and the person said yes) and session_url (this chat's own web address, only when the AI can see it). Returns the address and app id.",
   "- status (read-only): is one app live, building or failed. Input: app (name, address or id).",
   "- list_apps (read-only): every app in the account, with ids.",
   "- account (read-only): the account's plan, limits and usage.",

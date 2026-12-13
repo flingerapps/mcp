@@ -230,6 +230,8 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       );
     }
     if (res.plan_note) lines.push(res.plan_note);
+    // what deploying again does while it is unclaimed: same app, same address (Flinger says it; older servers say nothing)
+    if (res.redeploy_note) lines.push(res.redeploy_note);
     if (res.ai_note) lines.push(res.ai_note);
     if (res.missing_secrets?.length)
       lines.push(
