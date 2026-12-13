@@ -12,7 +12,7 @@ const INSTRUCTIONS =
   "change is live until the app has been opened and checked. If Flinger refuses a deploy or asks a question, " +
   "fix the cause or ask the person; don't just retry. No sign-in is needed to deploy. To deploy into the person's " +
   "account (and update apps by name), use sign_in, or have them tick \"sign in the tool\" when claiming; it is remembered." +
-  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero: the thing itself when it is physical, otherwise an object from the business's own world) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements. Pass `asked: true` only when the person asked for the review, and `revamp: true` only when they asked for a complete revamp.";
+  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero: the thing itself when it is physical, otherwise an object from the business's own world) even if the person doesn't ask; a working tool stays calm, with one small 3D object of its subject that never covers the work. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements. Pass `asked: true` only when the person asked for the review, and `revamp: true` only when they asked for a complete revamp.";
 
 const LIMITS =
   " With `path`, text files, images and fonts are uploaded; video, audio, PDF and other binary files are not. " +
@@ -58,7 +58,7 @@ function registerDelete(server: McpServer, deps: tools.Deps): void {
 const DESIGN_GUIDE_DESC =
   "READ-ONLY. Flinger's short design guide, to read BEFORE building a site or app: ask whichever of its short intake questions the person hasn't already answered, pick one of its looks " +
   "(exact colours, type, layout, motion, pictures), write a one-line motion plan, use the listed libraries, and avoid the tells of generated " +
-  "design. Movement is suggested, never required, and a working tool stays calm. Needs no sign-in.";
+  "design. Movement is suggested, never required, and a working tool stays calm with only a small 3D touch. Needs no sign-in.";
 
 const DESIGN_DESC =
   "READ-ONLY. Checks the design of a live app: opens it at phone, tablet and desktop width, scores it out of 100, lists what to fix and " +
@@ -70,7 +70,7 @@ const HOSTED_INSTRUCTIONS =
   "Use `deploy` only when the person asks to publish, host or update a site: it makes the app reachable by anyone " +
   "with the address. Always give them the address. After an update, don't say the change is live until the app has " +
   "been opened and checked. If Flinger refuses a deploy or asks a question, fix the cause or ask the person; don't just retry." +
-  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero: the thing itself when it is physical, otherwise an object from the business's own world) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements. Pass `asked: true` only when the person asked for the review, and `revamp: true` only when they asked for a complete revamp.";
+  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero: the thing itself when it is physical, otherwise an object from the business's own world) even if the person doesn't ask; a working tool stays calm, with one small 3D object of its subject that never covers the work. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements. Pass `asked: true` only when the person asked for the review, and `revamp: true` only when they asked for a complete revamp.";
 
 /** The tools offered when served over HTTP (a remote connector): small, explicit, and all keyed to one account. */
 function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
