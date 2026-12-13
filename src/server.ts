@@ -87,6 +87,11 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
         files: z
           .record(z.string(), z.string())
           .describe("The app: { relativePath: content }, e.g. { \"index.html\": \"<!doctype html>…\" }"),
+        keep_rest: z
+          .boolean()
+          .optional()
+          .describe("true to update an existing app by sending only the files you changed or added, each whole; its other files stay. Needs `name`"),
+        remove: z.array(z.string()).optional().describe("With keep_rest: paths of files to delete from the app"),
         name: z.string().optional().describe("App name. The same name as an existing app updates it"),
         region: z.string().optional().describe("Data region; only when Flinger asks the person to choose"),
         new: z.boolean().optional().describe("true only when Flinger asked \"update it, or a new app?\" and the person chose a new app"),
@@ -147,9 +152,14 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
       title: "Get an app's code",
       description:
         "READ-ONLY. The latest deployed version of an app's code, to keep building it in this chat: every text file in the " +
-        "reply (secrets such as .env are never included; images and fonts are named only). Deploying the changed files with " +
-        "the same `name` updates the app. A big app is too large to show; the reply then says where the person downloads it.",
-      inputSchema: { app: z.string().describe("App name, address or id (from list_apps)") },
+        "reply (secrets such as .env are never included; images and fonts are named only). A big app comes in parts: the first " +
+        "call lists its files, then ask for the ones you need with `files`. Deploy the changes with the same `name`, and " +
+        "`keep_rest: true` if you send only the changed files.",
+      inputSchema: {
+        app: z.string().describe("App name, address or id (from list_apps)"),
+        files: z.array(z.string()).optional().describe("Big apps: the paths to read, from the list an earlier call returned"),
+        part: z.number().int().min(1).optional().describe("Which part of a file too big for one reply"),
+      },
       annotations: READS,
     },
     async (a) => run(await tools.download(deps, a)),

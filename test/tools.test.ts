@@ -249,6 +249,32 @@ test("hosted download returns the text files in the reply and names the images",
   assert.match(r.text, /not shown: img\/logo\.png/);
 });
 
+test("a big app comes to a hosted connector in parts, and only the changes go back", async () => {
+  const big = { ...CODE, keeps_rest: true, files: { "index.html": "<h1>atlas</h1>", "a.js": "a".repeat(60_000), "b.js": "b".repeat(60_000),
+    "data.json": "d".repeat(100_000), "img/logo.png": CODE.files["img/logo.png"] } };
+  const m = mock([(u) => (u.pathname.endsWith("/v1/account/apps/t1/code") ? { body: big } : undefined), ...accountRoutes()], "k.s");
+  const hosted = { ...m.deps, hosted: true };
+  const list = await tools.download(hosted, { app: "solo-cafe" });
+  assert.match(list.text, /keep_rest: true/);
+  assert.match(list.text, /- a\.js \(60 KB\)/);
+  assert.ok(list.text.length < 2_000 && !list.text.includes("<h1>"));
+  const some = await tools.download(hosted, { app: "solo-cafe", files: ["index.html", "a.js", "b.js", "nope.css"] });
+  assert.match(some.text, /=== index\.html ===\n<h1>atlas<\/h1>/);
+  assert.match(some.text, /=== a\.js ===/);
+  assert.match(some.text, /ask for them next\): b\.js/);
+  assert.match(some.text, /No text file called: nope\.css/);
+  const second = await tools.download(hosted, { app: "solo-cafe", files: ["data.json"], part: 2 });
+  assert.match(second.text, /data\.json \(part 2 of 2\) ===\nd{20000}\n/);
+});
+
+test("a Flinger that can't keep the rest is never offered a big app in parts", async () => {
+  const big = { ...CODE, files: { "a.js": "a".repeat(100_000) } };
+  const m = mock([(u) => (u.pathname.endsWith("/v1/account/apps/t1/code") ? { body: big } : undefined), ...accountRoutes()], "k.s");
+  const r = await tools.download({ ...m.deps, hosted: true }, { app: "solo-cafe", files: ["a.js"] });
+  assert.match(r.text, /Download latest version/);
+  assert.ok(!r.text.includes("keep_rest"));
+});
+
 test("delete_app does nothing on its first call, then sends the confirmed name", async () => {
   const sent: any[] = [];
   const m = mock(accountRoutes((b) => (sent.push(b), undefined)), "k.s");

@@ -90,6 +90,8 @@ export interface DeployArgs {
   new?: boolean; // the person's answer to "update it, or a new app?": a separate app
   always_on?: boolean; // the person's yes to "put it online as an always-on app?"
   session_url?: string; // this chat's own address, only when the AI can see it; Flinger keeps only a known AI tool's https address
+  keep_rest?: boolean; // `files` holds only what changed; the app keeps the others
+  remove?: string[]; // with keep_rest: files to delete
 }
 
 /**
@@ -143,6 +145,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
       body: {
         files: got.files, name, region: a.region, built_with: builtWith(d.host),
         ...(a.new ? { new: true } : {}),
+        ...(a.keep_rest ? { keep_rest: true, ...(a.remove?.length ? { remove: a.remove } : {}) } : {}),
         ...(a.always_on ? { always_on: true } : {}),
         ...(a.session_url?.startsWith("https://") ? { session_url: a.session_url.trim().slice(0, 500) } : {}),
         ...(c.key ? { flinger_key: c.key } : {}),
@@ -427,6 +430,7 @@ interface AppCode {
   version?: { id?: string; at?: string; label?: string | null };
   files?: Record<string, string>;
   left_out?: string[];
+  keeps_rest?: boolean; // this Flinger takes an update of only the changed files, so code can be handed over in parts
 }
 
 const B64 = "__FORGE_B64__"; // how Flinger carries an image or font: this, then base64 of the bytes
@@ -449,7 +453,7 @@ function secretsLine(r: AppCode): string[] {
  * The app's latest kept version, to keep building it here. Locally it is written into `path` (never over files already
  * there unless `overwrite`); a hosted connector has no disk, so the text files come back in the reply.
  */
-export async function download(d: Deps, a: { app: string; path?: string; overwrite?: boolean }): Promise<ToolResult> {
+export async function download(d: Deps, a: { app: string; path?: string; overwrite?: boolean; files?: string[]; part?: number }): Promise<ToolResult> {
   try {
     if (d.hosted && !d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
     const app = await resolveApp(d.client, a.app);
@@ -461,6 +465,7 @@ export async function download(d: Deps, a: { app: string; path?: string; overwri
       const text = Object.entries(files).filter(([, t]) => !t.startsWith(B64));
       const binary = Object.keys(files).filter((p) => files[p].startsWith(B64));
       const size = text.reduce((n, [, t]) => n + t.length, 0);
+      if (r.keeps_rest && (a.files?.length || size > INLINE_MAX)) return ok(inParts(head, r, text, binary, size, a));
       if (size > INLINE_MAX)
         return ok(
           [head, `It is too big to show here (${Math.round(size / 1000)} KB of text). The person downloads it as a .zip in ` +
@@ -506,6 +511,60 @@ export async function download(d: Deps, a: { app: string; path?: string; overwri
   } catch (e) {
     return fail(e);
   }
+}
+
+/**
+ * A big app, handed to a hosted connector a few files at a time: first the list, then the files asked for (as many as fit
+ * one reply), a file bigger than a reply in numbered parts. The changes go back with `keep_rest`, so nothing has to be
+ * repeated just to stay.
+ */
+function inParts(head: string, r: AppCode, text: [string, string][], binary: string[], size: number,
+                 a: { files?: string[]; part?: number }): string {
+  const kb = (n: number) => `${Math.max(1, Math.round(n / 1000))} KB`;
+  const back = `To change the app, deploy ONLY the files you changed, with name "${r.name}" and keep_rest: true; every other file stays. ` +
+    "Each file you send must be whole. To delete a file, name it in `remove`.";
+  if (!a.files?.length)
+    return [
+      head,
+      `The code is ${kb(size)} of text, so it comes a few files at a time: call download again with \`files\` (the paths you need, ` +
+        `about ${kb(INLINE_MAX)} a call). Read what the change touches, usually the pages and styles.`,
+      back,
+      ...secretsLine(r),
+      ...(binary.length ? [`Images and fonts (kept on the app, not shown): ${binary.join(", ")}`] : []),
+      "Text files:",
+      ...text.map(([p, t]) => `- ${p} (${kb(t.length)})`),
+    ].join("\n");
+
+  const by = new Map(text);
+  const shown: string[] = [];
+  const later: string[] = [];
+  const unknown: string[] = [];
+  let used = 0;
+  for (const p of a.files) {
+    const t = by.get(p);
+    if (t === undefined) unknown.push(p);
+    else if (t.length > INLINE_MAX) {
+      const parts = Math.ceil(t.length / INLINE_MAX);
+      const n = Math.min(Math.max(a.part ?? 1, 1), parts);
+      if (used) later.push(p);
+      else {
+        shown.push(`\n=== ${p} (part ${n} of ${parts}) ===\n${t.slice((n - 1) * INLINE_MAX, n * INLINE_MAX)}`,
+          n < parts ? `\nThe rest: call download with files: ["${p}"] and part: ${n + 1}.` : "\nThat is the end of this file.");
+        used = INLINE_MAX;
+      }
+    } else if (used + t.length > INLINE_MAX) later.push(p);
+    else {
+      shown.push(`\n=== ${p} ===\n${t}`);
+      used += t.length;
+    }
+  }
+  return [
+    head,
+    back,
+    ...(later.length ? [`Not in this reply (ask for them next): ${later.join(", ")}`] : []),
+    ...(unknown.length ? [`No text file called: ${unknown.join(", ")}`] : []),
+    ...shown,
+  ].join("\n");
 }
 
 // ── delete_app ────────────────────────────────────────────────────────────────────────────────────────────────
