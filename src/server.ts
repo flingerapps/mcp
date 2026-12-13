@@ -12,7 +12,7 @@ const INSTRUCTIONS =
   "change is live until the app has been opened and checked. If Flinger refuses a deploy or asks a question, " +
   "fix the cause or ask the person; don't just retry. No sign-in is needed to deploy. To deploy into the person's " +
   "account (and update apps by name), use sign_in, or have them tick \"sign in the tool\" when claiming; it is remembered." +
-  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero when the subject is a physical thing) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements.";
+  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero: the thing itself when it is physical, otherwise an object from the business's own world) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements. Pass `asked: true` only when the person asked for the review, and `revamp: true` only when they asked for a complete revamp.";
 
 const LIMITS =
   " With `path`, text files, images and fonts are uploaded; video, audio, PDF and other binary files are not. " +
@@ -70,7 +70,7 @@ const HOSTED_INSTRUCTIONS =
   "Use `deploy` only when the person asks to publish, host or update a site: it makes the app reachable by anyone " +
   "with the address. Always give them the address. After an update, don't say the change is live until the app has " +
   "been opened and checked. If Flinger refuses a deploy or asks a question, fix the cause or ask the person; don't just retry." +
-  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero when the subject is a physical thing) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements.";
+  " Before building a site or app, call `design_guide` and follow it. For a landing, campaign, launch, product or portfolio page, build it bold, live and animation-rich (scroll scenes, a moving background, a 3D hero: the thing itself when it is physical, otherwise an object from the business's own world) even if the person doesn't ask; a working tool stays calm. Once an app is live, `design_review` has Pilot score it; the first time it also suggests other looks the person can choose (offer that, and show them), later reviews give only small refinements. Pass `asked: true` only when the person asked for the review, and `revamp: true` only when they asked for a complete revamp.";
 
 /** The tools offered when served over HTTP (a remote connector): small, explicit, and all keyed to one account. */
 function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
@@ -174,6 +174,8 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
       inputSchema: {
         app: z.string().optional().describe("App name, address or id. Leave out for the app just deployed without an account"),
         fresh: z.boolean().optional().describe("true to scan again instead of returning the last result"),
+        asked: z.boolean().optional().describe("true ONLY when the person themselves asked for a design review or improvements (never on your own after a deploy): Pro accounts then get 3 ready-to-apply changes"),
+        revamp: z.boolean().optional().describe("true ONLY when the person asked for a complete revamp or redesign: Pro accounts then get new looks again"),
       },
       annotations: READS,
       ...(deps.cards ? { _meta: CARDS_TOOL_META } : {}),
@@ -258,6 +260,8 @@ export function createServer(deps: tools.Deps): McpServer {
       inputSchema: {
         app: z.string().optional().describe("App name, address or id. Leave out for the app just deployed without an account"),
         fresh: z.boolean().optional().describe("true to scan again instead of returning the last result"),
+        asked: z.boolean().optional().describe("true ONLY when the person themselves asked for a design review or improvements (never on your own after a deploy): Pro accounts then get 3 ready-to-apply changes"),
+        revamp: z.boolean().optional().describe("true ONLY when the person asked for a complete revamp or redesign: Pro accounts then get new looks again"),
       },
       annotations: READS,
     },

@@ -468,7 +468,8 @@ export async function download(d: Deps, a: { app: string; path?: string; overwri
         );
       return ok(
         [head, ...secretsLine(r),
-          ...(binary.length ? [`Images and fonts not shown: ${binary.join(", ")}.`] : []),
+          ...(binary.length ? [`Images and fonts not shown: ${binary.join(", ")}. Keep referring to them by the same paths: ` +
+            "when you deploy text files only, Flinger keeps these on the app."] : []),
           "Deploying files with the same `name` updates this app at its address.",
           ...text.map(([p, t]) => `\n=== ${p} ===\n${t}`)].join("\n"),
       );
@@ -629,6 +630,11 @@ export function formatDesignReview(r: any, hosted?: boolean): string {
     lines.push("", "Other looks the person could choose (each prompt changes the look and nothing else):");
     for (const o of r.options) lines.push(`- ${o.name}: ${o.feels}. ${o.why}`, `  Prompt: ${o.prompt}`);
   }
+  // the 3 small changes (Pro, and only when the person asked): each prompt is the exact block its picture was taken with
+  if ((r.polish ?? []).length) {
+    lines.push("", "3 ready-to-apply changes, only to what lost points. Show the pictures, ask which they want, and apply nothing until they choose:");
+    for (const o of r.polish) lines.push(`- ${o.name}: ${(o.changes ?? []).join("; ")}.${o.picture_url ? ` [Picture](${o.picture_url})` : ""}`, `  Prompt: ${o.prompt}`);
+  }
   // app directories (ChatGPT's) refuse upselling, so the hosted server leaves this line out
   if (r.upsell && !hosted) lines.push("", `Tell the person, in your own words: ${r.upsell}`);
   if (r.cannot_see) lines.push("", `Pilot measures; it doesn't judge taste. It cannot see: ${r.cannot_see}`);
@@ -656,9 +662,10 @@ async function lookPictures(d: Deps, tenantId: string, looks: any[]): Promise<No
   return pictures;
 }
 
-export async function designReview(d: Deps, a: { app?: string; fresh?: boolean }): Promise<ToolResult> {
+export async function designReview(d: Deps, a: { app?: string; fresh?: boolean; asked?: boolean; revamp?: boolean }): Promise<ToolResult> {
   try {
-    const query = a.fresh ? { fresh: "true" } : undefined;
+    const both = { ...(a.fresh ? { fresh: "true" } : {}), ...(a.asked ? { asked: "true" } : {}), ...(a.revamp ? { revamp: "true" } : {}) };
+    const query = Object.keys(both).length ? both : undefined;
     let claim = findClaim(d, a.app);
     let app: App | undefined;
     if (a.app && d.client.mayHaveAccount) {
