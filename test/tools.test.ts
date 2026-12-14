@@ -275,6 +275,25 @@ test("a Flinger that can't keep the rest is never offered a big app in parts", a
   assert.ok(!r.text.includes("keep_rest"));
 });
 
+test("a big app can go up as a zip through a one-time link, with one by one as the way round a block", async () => {
+  const big = { ...CODE, keeps_rest: true, upload_link: true, files: { "a.js": "a".repeat(100_000) } };
+  const link = { url: "https://go.flinger.ai/api/v1/upload/tok", code_zip: "https://go.flinger.ai/api/v1/upload/tok/code.zip", minutes: 15 };
+  const m = mock([
+    (u) => (u.pathname.endsWith("/v1/account/apps/t1/code") ? { body: big } : undefined),
+    (u) => (u.pathname.endsWith("/v1/account/apps/t1/upload-link") ? { body: link } : undefined),
+    ...accountRoutes(),
+  ], "k.s");
+  const hosted = { ...m.deps, hosted: true };
+  assert.match((await tools.download(hosted, { app: "solo-cafe" })).text, /upload_link: true/);
+  const r = await tools.deploy(hosted, { name: "solo-cafe", upload_link: true });
+  assert.ok(!r.isError, r.text);
+  assert.match(r.text, /--data-binary @changes\.zip 'https:\/\/go\.flinger\.ai\/api\/v1\/upload\/tok'/);
+  assert.match(r.text, /allow go\.flinger\.ai/);
+  assert.match(r.text, /keep_rest: true/);
+  assert.ok(!m.calls.some((c) => String((c as any).url ?? "").endsWith("/v1/fling")));
+  assert.ok((await tools.deploy(hosted, { upload_link: true })).isError);
+});
+
 test("delete_app does nothing on its first call, then sends the confirmed name", async () => {
   const sent: any[] = [];
   const m = mock(accountRoutes((b) => (sent.push(b), undefined)), "k.s");

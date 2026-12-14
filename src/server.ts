@@ -81,12 +81,18 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
       description:
         "WRITE. Put a website or web app online in the account, or update it, and return its address and app id. " +
         "The same `name` as an existing app updates that app at the same address (what is live can be replaced). " +
-        "Pass the app as `files`: { relativePath: textContent }. Images and fonts go as \"__FORGE_B64__\" + base64 of the bytes. " +
+        "Pass the app as `files`: { relativePath: textContent }. For an existing app too big to type out, pass `name` and " +
+        "`upload_link: true` instead: you get a one-time link to fetch its code and send back a .zip. Images and fonts go as \"__FORGE_B64__\" + base64 of the bytes. " +
         "Secrets files (.env, keys) are refused. Limits: 1 MB a text file, 8 MB of text in all.",
       inputSchema: {
         files: z
           .record(z.string(), z.string())
+          .optional()
           .describe("The app: { relativePath: content }, e.g. { \"index.html\": \"<!doctype html>…\" }"),
+        upload_link: z
+          .boolean()
+          .optional()
+          .describe("true (with `name`, no `files`) for a one-time link that takes a .zip: for big apps, when you can run code and reach Flinger"),
         keep_rest: z
           .boolean()
           .optional()

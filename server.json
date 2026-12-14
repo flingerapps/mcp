@@ -3,7 +3,7 @@
   "name": "ai.flinger/mcp",
   "title": "Flinger",
   "description": "Business hosting for small apps from any AI: design review, data, sign-in, live updates.",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "websiteUrl": "https://go.flinger.ai",
   "repository": {
     "url": "https://github.com/flingerapps/mcp",
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "flinger-mcp",
-      "version": "0.2.21",
+      "version": "0.2.22",
       "transport": {
         "type": "stdio"
       },

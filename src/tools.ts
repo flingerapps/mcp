@@ -90,6 +90,7 @@ export interface DeployArgs {
   new?: boolean; // the person's answer to "update it, or a new app?": a separate app
   always_on?: boolean; // the person's yes to "put it online as an always-on app?"
   session_url?: string; // this chat's own address, only when the AI can see it; Flinger keeps only a known AI tool's https address
+  upload_link?: boolean; // no files: a one-time link to fetch the code and send back a .zip
   keep_rest?: boolean; // `files` holds only what changed; the app keeps the others
   remove?: string[]; // with keep_rest: files to delete
 }
@@ -121,12 +122,36 @@ function leftOut(skipped: Skipped[], keyTools?: boolean): string[] {
   return lines;
 }
 
+/**
+ * For an app too big to type out: a link this one app's .zip can be fetched from and sent to, once. It needs a workspace
+ * that can reach Flinger; where that is blocked, the code still goes over a few files at a time.
+ */
+async function uploadLink(d: Deps, name: string): Promise<ToolResult> {
+  if (!name.trim()) return { text: "Give `name`: the app the link is for.", isError: true };
+  const app = await resolveApp(d.client, name);
+  const r = await d.client.request<{ url: string; code_zip: string; minutes: number }>(
+    "POST", `/v1/account/apps/${app.tenant_id}/upload-link`, { body: {} });
+  const host = new URL(r.url).host;
+  return ok([
+    `A private link for "${app.name}". It lasts ${r.minutes} minutes, publishes once, and can only update this app. Nothing is deployed yet.`,
+    "In your own workspace (run code):",
+    `1. Get the code:  curl -fsS -o app.zip '${r.code_zip}'  then unzip it into a folder.`,
+    "2. Make the change there.",
+    `3. Zip what you changed, with the app's own paths (the whole app is fine too):  curl -sS --data-binary @changes.zip '${r.url}'`,
+    `   Files you left out stay as they are. To delete some, add ?remove=path1,path2 to the address.`,
+    "The answer is JSON: `ok`, `reply`, and `problems` when Flinger refused it (fix them and send again; the link still works). Then check `status`.",
+    `If your workspace can't reach ${host}: tell the person they can allow ${host} in the code execution network settings and you'll ` +
+      "try again. If they can't or would rather not, go a few files at a time instead: `download` with `files`, then `deploy` with keep_rest: true.",
+  ].join("\n"));
+}
+
 export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
   try {
     if (d.hosted) {
       if (!d.client.mayHaveAccount) return { text: NO_KEY_HOSTED, isError: true };
       if (a.path) return { text: "This connector runs on a server and can't read folders. Pass the app as `files` instead.", isError: true };
     }
+    if (a.upload_link) return await uploadLink(d, a.name ?? "");
     if (!a.path && !a.files) return { text: "Give either `path` (the project folder) or `files` ({ \"path\": \"text\" }).", isError: true };
     if (a.path && !path.isAbsolute(a.path))
       return { text: `\`path\` must be the full path to the project folder, not "${a.path}".`, isError: true };
@@ -431,6 +456,7 @@ interface AppCode {
   files?: Record<string, string>;
   left_out?: string[];
   keeps_rest?: boolean; // this Flinger takes an update of only the changed files, so code can be handed over in parts
+  upload_link?: boolean; // …and can hand out a one-time link that takes a .zip
 }
 
 const B64 = "__FORGE_B64__"; // how Flinger carries an image or font: this, then base64 of the bytes
@@ -526,8 +552,12 @@ function inParts(head: string, r: AppCode, text: [string, string][], binary: str
   if (!a.files?.length)
     return [
       head,
-      `The code is ${kb(size)} of text, so it comes a few files at a time: call download again with \`files\` (the paths you need, ` +
-        `about ${kb(INLINE_MAX)} a call). Read what the change touches, usually the pages and styles.`,
+      `The code is ${kb(size)} of text, too big to show at once.`,
+      ...(r.upload_link
+        ? [`If you can run code, fetch and send it as a .zip instead of typing it: call deploy with name "${r.name}" and upload_link: true ` +
+             "(when the person wants the change made). Otherwise, or if Flinger is blocked there:"]
+        : []),
+      `Call download again with \`files\` (the paths you need, about ${kb(INLINE_MAX)} a call). Read what the change touches, usually the pages and styles.`,
       back,
       ...secretsLine(r),
       ...(binary.length ? [`Images and fonts (kept on the app, not shown): ${binary.join(", ")}`] : []),
