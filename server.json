@@ -3,7 +3,7 @@
   "name": "ai.flinger/mcp",
   "title": "Flinger",
   "description": "Your AI builds it. Flinger runs it.",
-  "version": "0.2.22",
+  "version": "0.2.23",
   "websiteUrl": "https://go.flinger.ai",
   "repository": {
     "url": "https://github.com/flingerapps/mcp",
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "flinger-mcp",
-      "version": "0.2.22",
+      "version": "0.2.23",
       "transport": {
         "type": "stdio"
       },
