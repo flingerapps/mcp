@@ -127,7 +127,7 @@ export function setupPage(opts: HttpOptions): string {
     "## Listing (for a connector's name and description)",
     "",
     "- Title: Flinger",
-    "- Short description: Business hosting from your AI assistant: deploy sites and web apps, update them live, check status, pick up their code.",
+    "- Short description: Your AI builds it. Flinger runs it.",
     "- Description: Flinger takes deployment and hosting off your plate. Ask your AI assistant to publish what it built for your business: a website, booking page, menu, online shop front or internal tool. Flinger puts it online at a real web address in seconds, with no servers, DNS or build pipelines to set up. Update an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, see your plan and usage, pick up an app's latest code to keep building it, get a design review with other looks to choose from, and delete an app when you ask (it checks with you first, by name), all from the chat. You sign in to Flinger once and can revoke access any time in Settings → Connected tools.",
     "- Website: https://flinger.ai/mcp/",
     "",
@@ -186,7 +186,7 @@ export function llmsTxt(opts: HttpOptions): string {
   return [
     "# Flinger MCP server",
     "",
-    `> Flinger's remote MCP server at ${r.resource} lets an AI assistant put the websites and web apps it builds online, ` +
+    `> Your AI builds it. Flinger runs it. Flinger's remote MCP server at ${r.resource} lets an AI assistant put the websites and web apps it builds online, ` +
       "in the person's own Flinger account, and hand back the live address.",
     "",
     "Add it as a connector (Streamable HTTP) in any AI app that connects to an MCP server by URL. No API key is needed: " +

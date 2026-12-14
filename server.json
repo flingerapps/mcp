@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "ai.flinger/mcp",
   "title": "Flinger",
-  "description": "Business hosting for small apps from any AI: design review, data, sign-in, live updates.",
+  "description": "Your AI builds it. Flinger runs it.",
   "version": "0.2.22",
   "websiteUrl": "https://go.flinger.ai",
   "repository": {

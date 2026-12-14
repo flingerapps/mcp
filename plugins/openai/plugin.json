@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "flinger",
   "version": "0.3.14",
-  "description": "Deployment and hosting for your business: plan and build a site or web app, put it online at a real address, update it in place, check it is live, pick up an app's code to keep building it, and get it found on Google and in AI answers.",
+  "description": "Your AI builds it. Flinger runs it. Deployment and hosting for your business: plan and build a site or web app, put it online at a real address, update it in place, check it is live, pick up an app's code to keep building it, and get it found on Google and in AI answers.",
   "author": {
     "name": "Flinger",
     "email": "support@flinger.ai",
@@ -24,7 +24,7 @@
       "interface": {
         "displayName": "Flinger",
         "shortDescription": "Put your web apps online",
-        "longDescription": "Flinger takes deployment and hosting off your plate. Describe the website or web app your business needs (a booking page, a menu that takes orders, a portfolio, a small shop front, an internal tool) and get it built and online at a real web address, with no servers, DNS or build pipelines to set up.\n\nUpdate an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, see your plan and usage, and pick up an app's latest code to keep building it. Deleting an app happens only when you ask, and only after you confirm it by name.\n\nThe Flinger skills plan the app with you first, build it to the rules Flinger checks before every deploy, and, once an app is yours, make it findable on Google and in AI answers.\n\nYou sign in to Flinger once and can revoke access any time in Flinger, under Settings, Connected tools.",
+        "longDescription": "Your AI builds it. Flinger runs it. Flinger takes deployment and hosting off your plate. Describe the website or web app your business needs (a booking page, a menu that takes orders, a portfolio, a small shop front, an internal tool) and get it built and online at a real web address, with no servers, DNS or build pipelines to set up.\n\nUpdate an app by name and it keeps the same address, so the links your customers have keep working. Check whether each app is live, list every app in your account, see your plan and usage, and pick up an app's latest code to keep building it. Deleting an app happens only when you ask, and only after you confirm it by name.\n\nThe Flinger skills plan the app with you first, build it to the rules Flinger checks before every deploy, and, once an app is yours, make it findable on Google and in AI answers.\n\nYou sign in to Flinger once and can revoke access any time in Flinger, under Settings, Connected tools.",
         "developerName": "Pool Now Pte. Ltd.",
         "category": "Developer Tools",
         "capabilities": [

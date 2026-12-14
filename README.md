@@ -1,5 +1,7 @@
 # Flinger MCP server
 
+**Your AI builds it. Flinger runs it.**
+
 **Put the website or app your AI assistant just built online, without leaving the conversation.**
 
 This [MCP](https://modelcontextprotocol.io) server connects Claude, Cursor and other AI tools to [Flinger](https://go.flinger.ai). Ask your assistant to publish your project and it gives you back a web address.
