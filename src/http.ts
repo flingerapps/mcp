@@ -260,7 +260,21 @@ export function createHandler(opts: HttpOptions = {}) {
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const started = Date.now();
     const path = new URL(req.url ?? "/", "http://x").pathname;
-    res.on("finish", () => log(`${req.method} ${path} ${res.statusCode} ${Date.now() - started}ms`));
+    // for a refused /mcp call, log why (the error message the caller got, never the credential) and who called
+    let refusal = "";
+    if (path === "/mcp") {
+      const end = res.end.bind(res) as (...a: unknown[]) => ServerResponse;
+      res.end = ((chunk?: unknown, ...rest: unknown[]) => {
+        if (res.statusCode >= 400 && (typeof chunk === "string" || chunk instanceof Uint8Array)) refusal = String(Buffer.from(chunk as string).toString()).slice(0, 200);
+        return end(chunk, ...rest);
+      }) as typeof res.end;
+    }
+    res.on("finish", () => {
+      const who = refusal
+        ? ` [${keyFrom(req) ? "with credential" : "no credential"}; ua=${String(req.headers["user-agent"] ?? "-").slice(0, 80)}; protocol=${req.headers["mcp-protocol-version"] ?? "-"}] ${refusal}`
+        : "";
+      log(`${req.method} ${path} ${res.statusCode} ${Date.now() - started}ms${who}`);
+    });
 
     if (path === "/healthz" && req.method === "GET") return json(res, 200, { ok: true });
     if (path === "/.well-known/openai-apps-challenge" && req.method === "GET") {
