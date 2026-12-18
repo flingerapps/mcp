@@ -263,6 +263,11 @@ export function createHandler(opts: HttpOptions = {}) {
     // for a refused /mcp call, log why (the error message the caller got, never the credential) and who called
     let refusal = "";
     if (path === "/mcp") {
+      const write = res.write.bind(res) as (...a: unknown[]) => boolean;
+      res.write = ((chunk?: unknown, ...rest: unknown[]) => {
+        if (res.statusCode >= 400 && (typeof chunk === "string" || chunk instanceof Uint8Array)) refusal = Buffer.from(chunk as string).toString().slice(0, 200);
+        return write(chunk, ...rest);
+      }) as typeof res.write;
       const end = res.end.bind(res) as (...a: unknown[]) => ServerResponse;
       res.end = ((chunk?: unknown, ...rest: unknown[]) => {
         if (res.statusCode >= 400 && (typeof chunk === "string" || chunk instanceof Uint8Array)) refusal = String(Buffer.from(chunk as string).toString()).slice(0, 200);
