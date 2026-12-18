@@ -341,3 +341,14 @@ test("the setup page and llms.txt name every tool the connector offers", async (
     s.server.close();
   }
 });
+
+test("a client naming a protocol version newer than the SDK knows is still answered", async () => {
+  const s = await serve();
+  try {
+    const r = await fetch(s.url, rpc({ authorization: "Bearer fla_a1.ok", "mcp-protocol-version": "2026-07-28" }));
+    assert.equal(r.status, 200);
+    assert.ok((await r.json()).result.tools.length > 0);
+  } finally {
+    s.server.close();
+  }
+});

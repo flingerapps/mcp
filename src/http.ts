@@ -10,6 +10,7 @@
 // No credential: 401 pointing at the protected-resource metadata, which is how MCP clients find the sign-in.
 import { createServer as createHttpServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import { LATEST_PROTOCOL_VERSION, SUPPORTED_PROTOCOL_VERSIONS } from "@modelcontextprotocol/sdk/types.js";
 import { DEFAULT_API, FlingerClient } from "./client.js";
 import { createServer } from "./server.js";
 
@@ -374,6 +375,15 @@ export function createHandler(opts: HttpOptions = {}) {
       void transport.close();
       void server.close();
     });
+    // A client newer than the SDK (OpenAI sends 2026-07-28) names a protocol version it doesn't know, and the SDK refuses the
+    // call with a 400. We keep no session and use nothing version-specific, so answer it in the newest one we do speak.
+    const asked = req.headers["mcp-protocol-version"];
+    if (typeof asked === "string" && !SUPPORTED_PROTOCOL_VERSIONS.includes(asked)) {
+      req.headers["mcp-protocol-version"] = LATEST_PROTOCOL_VERSION;
+      // the SDK's Node adapter reads the raw header list, so change that too
+      for (let i = 0; i < req.rawHeaders.length; i += 2)
+        if (req.rawHeaders[i].toLowerCase() === "mcp-protocol-version") req.rawHeaders[i + 1] = LATEST_PROTOCOL_VERSION;
+    }
     try {
       await server.connect(transport);
       await transport.handleRequest(req, res, body);
