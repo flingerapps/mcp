@@ -424,3 +424,28 @@ test("a hosted unclaimed deploy can be reviewed by the person who made it, and b
   }
   assert.ok(!other.calls.some((c) => c.url.pathname.includes("/c9")));
 });
+
+const appRoute: Route = (u) => (u.pathname === "/api/v1/account/apps" ? { body: { apps: [{ tenant_id: "t1", name: "cafe", fqdn: "cafe.flinger.ai", live: true }] } } : undefined);
+
+test("libraries gives a Pro account the list, and a Free account the one line about Pro", async () => {
+  const pro = mock([appRoute, (u) => (u.pathname === "/api/v1/account/apps/t1/libraries" ? { body: { pro: true, for_tool: "express 4.17 is behind." } } : undefined)], "K");
+  const r = await tools.libraries(pro.deps, { app: "cafe" });
+  assert.match(r.text, /express 4\.17 is behind/);
+  assert.match(r.text, /information only/i);
+  const free = mock([appRoute, (u) => (u.pathname === "/api/v1/account/apps/t1/libraries" ? { body: { pro: false, summary: "2 behind", upgrade: "Pro lists them." } } : undefined)], "K");
+  const f = await tools.libraries(free.deps, { app: "cafe" });
+  assert.match(f.text, /Pro lists them/);
+});
+
+test("medic says what fails, adds the CSV only when asked, and gives Free nothing of the list", async () => {
+  const body = { pro: true, state: "ready", summary: "1 of 4 checks fail.", failing: [{ id: "PAGE /menu", title: "Menu page", detail: "The page answered 500." }], sheets: { bugs: "Summary\nMenu", all: "x" } };
+  const pro = mock([appRoute, (u) => (u.pathname === "/api/v1/account/apps/t1/medic" ? { body } : undefined)], "K");
+  const plain = await tools.medic(pro.deps, { app: "cafe" });
+  assert.match(plain.text, /FAIL PAGE \/menu: Menu page \(The page answered 500\.\)/);
+  assert.ok(!plain.text.includes("Summary\nMenu"));
+  assert.equal(pro.calls.at(-1)!.url.searchParams.get("sheet"), null);
+  const withSheet = await tools.medic(pro.deps, { app: "cafe", sheet: "bugs" });
+  assert.match(withSheet.text, /Summary\nMenu/);
+  const free = mock([appRoute, (u) => (u.pathname === "/api/v1/account/apps/t1/medic" ? { body: { pro: false, upgrade: "Pro only." } } : undefined)], "K");
+  assert.equal((await tools.medic(free.deps, { app: "cafe", sheet: "all" })).text, "Pro only.");
+});

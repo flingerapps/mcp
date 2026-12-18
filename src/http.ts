@@ -165,6 +165,8 @@ const TOOL_LINES = [
   "- account (read-only): the account's plan, limits and usage.",
   "- download (read-only): the latest deployed code of an app, to keep building it. Input: app. Secrets are never included.",
   "- design_review (read-only): checks a live app at phone, tablet and desktop width, scores it out of 100, says what to fix and suggests other looks, shown as picture cards where the AI app supports them. Input: app, optional fresh (true to scan again).",
+  "- libraries (read-only, Pro): libraries and outside services the app uses that have newer versions, advisories or news. Input: app.",
+  "- medic (read-only, Pro): Medic's latest test run of the live app, with a Jira-style CSV of failures. Input: app, optional sheet (bugs or all).",
   "- delete_app (destructive): delete an app for good. Input: app, then confirm (its exact name) once the person agrees.",
 ];
 

@@ -60,6 +60,16 @@ const DESIGN_GUIDE_DESC =
   "(exact colours, type, layout, motion, pictures), write a one-line motion plan, use the listed libraries, and avoid the tells of generated " +
   "design. Movement is suggested, never required, and a working tool stays calm with only a small 3D touch. Needs no sign-in.";
 
+const LIBRARIES_DESC =
+  "READ-ONLY, Pro. Which libraries and outside services (payments, email, sign-in, databases) an app depends on that have a newer version, " +
+  "a security advisory, a deprecation or release news, taken from the app's own code. Use it when the person asks whether the app is up to date " +
+  "or secure, or after a deploy on a Pro account. Information only: change nothing unless the person asks.";
+
+const MEDIC_DESC =
+  "READ-ONLY, Pro. Medic's latest automatic test run of a live app: which pages, API routes and flows pass or fail, and what changed since the last run. " +
+  "Pass sheet to get a Jira-style CSV of the failures (bugs) or of every check (all). Use it after a deploy or when the person asks if the app still works. " +
+  "Nothing is changed; fix what fails only if the person asks.";
+
 const DESIGN_DESC =
   "READ-ONLY. Checks the design of a live app: opens it at phone, tablet and desktop width, scores it out of 100, lists what to fix and " +
   "suggests other visual styles. Use it once an app is live, or when the person asks how it looks. Nothing is changed; if the person " +
@@ -198,6 +208,34 @@ function registerHosted(server: McpServer, deps: tools.Deps): McpServer {
     },
     async (a) => run(await tools.designReview(deps, a)),
   );
+
+  server.registerTool(
+    "libraries",
+    {
+      title: "Libraries and services",
+      description: LIBRARIES_DESC,
+      inputSchema: {
+        app: z.string().describe("App name, address or id"),
+        fresh: z.boolean().optional().describe("true to check again instead of the last result (once a day otherwise)"),
+      },
+      annotations: READS,
+    },
+    async (a) => run(await tools.libraries(deps, a)),
+  );
+
+  server.registerTool(
+    "medic",
+    {
+      title: "Medic test sheet",
+      description: MEDIC_DESC,
+      inputSchema: {
+        app: z.string().describe("App name, address or id"),
+        sheet: z.enum(["bugs", "all"]).optional().describe("bugs: only what is failing, ready for Jira; all: every check. Leave out for the summary alone"),
+      },
+      annotations: READS,
+    },
+    async (a) => run(await tools.medic(deps, a)),
+  );
   if (deps.cards) registerCards(server, deps, deps.cards);
 
   registerDelete(server, deps);
@@ -282,6 +320,34 @@ export function createServer(deps: tools.Deps): McpServer {
       annotations: READS,
     },
     async (a) => run(await tools.designReview(deps, a)),
+  );
+
+  server.registerTool(
+    "libraries",
+    {
+      title: "Libraries and services",
+      description: LIBRARIES_DESC,
+      inputSchema: {
+        app: z.string().describe("App name, address or id"),
+        fresh: z.boolean().optional().describe("true to check again instead of the last result (once a day otherwise)"),
+      },
+      annotations: READS,
+    },
+    async (a) => run(await tools.libraries(deps, a)),
+  );
+
+  server.registerTool(
+    "medic",
+    {
+      title: "Medic test sheet",
+      description: MEDIC_DESC,
+      inputSchema: {
+        app: z.string().describe("App name, address or id"),
+        sheet: z.enum(["bugs", "all"]).optional().describe("bugs: only what is failing, ready for Jira; all: every check. Leave out for the summary alone"),
+      },
+      annotations: READS,
+    },
+    async (a) => run(await tools.medic(deps, a)),
   );
 
   server.registerTool(

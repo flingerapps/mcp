@@ -274,7 +274,7 @@ export async function deploy(d: Deps, a: DeployArgs): Promise<ToolResult> {
     const broke = status.failed || status.state === "ROLLED_BACK";
     // said here because an instruction read before building is forgotten by now
     if (!broke)
-      lines.push("First give the person the link. Then, once it is live, call `design_review` for this app and tell them what it says. If it lists other looks, ask which they'd like; if it lists only small improvements, keep the current look and offer just those.");
+      lines.push("First give the person the link. Then, once it is live, call `design_review` for this app and tell them what it says. If it lists other looks, ask which they'd like; if it lists only small improvements, keep the current look and offer just those. On a Pro account, `libraries` and `medic` also report on the app; call them only if the person asks about updates, security or testing.");
     return { text: lines.join("\n"), isError: broke };
   } catch (e) {
     return fail(e);
@@ -674,6 +674,36 @@ export async function signIn(d: Deps, a: { switch_account?: boolean }): Promise<
 
 export { address };
 
+
+// ── libraries (Sentry Pro) ───────────────────────────────────────────────────────────────────────────────────
+export async function libraries(d: Deps, a: { app: string; fresh?: boolean }): Promise<ToolResult> {
+  try {
+    const app = await resolveApp(d.client, a.app);
+    const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/libraries`, { query: a.fresh ? { fresh: "true" } : undefined });
+    if (!r.pro) return ok([r.summary, r.upgrade].filter(Boolean).join("\n"));
+    return ok((r.for_tool || r.summary || "Nothing to report.") + "\n\nThis is information only: change nothing unless the person asks, and read a library's release notes before upgrading it.");
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+// ── medic (Medic Pro) ─────────────────────────────────────────────────────────────────────────────────────────
+export async function medic(d: Deps, a: { app: string; sheet?: "bugs" | "all" }): Promise<ToolResult> {
+  try {
+    const app = await resolveApp(d.client, a.app);
+    const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/medic`, { query: a.sheet ? { sheet: "true" } : undefined });
+    if (!r.pro) return ok(r.upgrade || "Medic's test sheet is part of Pro.");
+    if (r.state !== "ready") return ok(r.note || "Medic hasn't run its checks on this app yet.");
+    const lines = [r.summary];
+    for (const f of r.failing ?? []) lines.push(`- FAIL ${f.id}: ${f.title}${f.detail ? ` (${f.detail})` : ""}`);
+    if (r.fixed?.length) lines.push(`Fixed since the last run: ${r.fixed.map((x: any) => x.title).join(", ")}.`);
+    const csv = a.sheet ? r.sheets?.[a.sheet] : undefined;
+    if (csv) lines.push("", `The ${a.sheet === "bugs" ? "bug" : "full test"} sheet (CSV, Jira-style) follows:`, csv);
+    return ok(lines.join("\n"));
+  } catch (e) {
+    return fail(e);
+  }
+}
 
 // ── design_review ─────────────────────────────────────────────────────────────────────────────────────────────
 // Pilot opens the live app at a phone, tablet and desktop width and answers with a score, what to fix and other looks to try
