@@ -292,7 +292,9 @@ export function createHandler(opts: HttpOptions = {}) {
     // public, so browser-based clients may read them too
     const pub = { "access-control-allow-origin": "*", "cache-control": "public, max-age=300" };
     if (req.method === "GET" && /^\/\.well-known\/oauth-protected-resource(\/mcp)?$/.test(path)) return json(res, 200, meta.resource, pub);
-    if (req.method === "GET" && /^\/\.well-known\/oauth-authorization-server(\/mcp)?$/.test(path)) return json(res, 200, meta.server, pub);
+    if (req.method === "GET" && /^\/\.well-known\/(oauth-authorization-server|openid-configuration)(\/mcp)?$/.test(path)) return json(res, 200, meta.server, pub);
+    // some clients (OpenAI's scan) look for OpenID discovery too, since we list the openid scope; same document, also under /mcp/
+    if (req.method === "GET" && path === "/mcp/.well-known/openid-configuration") return json(res, 200, meta.server, pub);
     if (path !== "/mcp") return json(res, 404, { error: "Not found. The MCP endpoint is /mcp." });
     // stateless: no server-sent stream to open and no session to end
     if (req.method !== "POST") return json(res, 405, rpcError(-32000, "Method not allowed. Use POST."), { allow: "POST" });

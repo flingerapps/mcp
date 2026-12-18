@@ -305,6 +305,11 @@ test("the sign-in metadata names the issuer in answers, offers userinfo and the 
     assert.equal(a.userinfo_endpoint, "https://x.test/api/oauth/userinfo");
     assert.deepEqual(a.scopes_supported, ["apps:deploy", "account:read", "openid", "email"]);
     assert.deepEqual(a.code_challenge_methods_supported, ["S256"]);
+    for (const path of ["/.well-known/openid-configuration", "/.well-known/openid-configuration/mcp", "/mcp/.well-known/openid-configuration"]) {
+      const res = await fetch(s.url.replace("/mcp", path));
+      assert.equal(res.status, 200, path);
+      assert.equal((await res.json()).issuer, "https://mcp.test");
+    }
     const r = await (await fetch(s.url.replace("/mcp", "/.well-known/oauth-protected-resource"))).json();
     assert.equal(r.resource, "https://mcp.test/mcp");
   } finally {

@@ -680,6 +680,7 @@ export async function libraries(d: Deps, a: { app: string; fresh?: boolean }): P
   try {
     const app = await resolveApp(d.client, a.app);
     const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/libraries`, { query: a.fresh ? { fresh: "true" } : undefined });
+    if (r.available === false) return ok("The libraries check isn't available on this account yet.");
     if (!r.pro) return ok([r.summary, r.upgrade].filter(Boolean).join("\n"));
     return ok((r.for_tool || r.summary || "Nothing to report.") + "\n\nThis is information only: change nothing unless the person asks, and read a library's release notes before upgrading it.");
   } catch (e) {
@@ -692,6 +693,7 @@ export async function medic(d: Deps, a: { app: string; sheet?: "bugs" | "all" })
   try {
     const app = await resolveApp(d.client, a.app);
     const r = await d.client.request<any>("GET", `/v1/account/apps/${app.tenant_id}/medic`, { query: a.sheet ? { sheet: "true" } : undefined });
+    if (r.available === false) return ok("Medic's test sheet isn't available on this account yet.");
     if (!r.pro) return ok(r.upgrade || "Medic's test sheet is part of Pro.");
     if (r.state !== "ready") return ok(r.note || "Medic hasn't run its checks on this app yet.");
     const lines = [r.summary];
