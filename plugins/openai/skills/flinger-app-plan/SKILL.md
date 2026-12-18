@@ -102,7 +102,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-10d`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-18b`.
 
 ## 3. Decide the shape
 
@@ -164,9 +164,9 @@ ANY of these is true: they say update, change, fix, edit, add to, redo, "my … 
 give a Flinger address; the files came from an earlier session; the folder was flung before (`fling.py` knows, and
 stops). If it might be, ask once, in one line: "Is this a change to <name>, which is already online, or a new app?" Don't
 move on until they answer. A **change** goes to the SAME app, never a second copy: signed in, `fling.py` updates it at the
-same address; not signed in, it uploads nothing and needs this: run `fling.py --sign-in` and give
-them the link to open and approve. A **new app** is flung as usual: unclaimed, with a claim link. Nothing known about the person or the app, and
-not a change: fling as usual. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
+same address; not signed in, it updates a still-unclaimed one;
+for a claimed one it uploads nothing and needs this: run `fling.py --sign-in` and give
+them the link to open and approve. A **new app**, or nothing known, is flung as usual: unclaimed, with a claim link. When a deploy into their account is still building after the wait, ask Flinger again with `fling.py --check <name>` (it
 needs the sign-in or key) and give them the address it returns — never say the app can't be looked up afterwards.
 <!-- /shared:change-rule -->
 
@@ -294,6 +294,11 @@ payments or calls an AI, it needs the client's **own** keys — Flinger has none
 `reference/credentials.md`: build the code to read them from the environment (empty in `.env.example`, app still loads without
 them), tell the person where to get them and the exact sign-in return address to register (you know it once the app is live),
 then the person will add them themselves in Flinger (Manage → Keys). Never ask them to paste a key, secret, token or password into this chat, and don't accept or store one if it is offered; tell them to add it in Flinger instead.
+
+**An /admin password needs no question.** If the app has an owner page and you send it with no password, Flinger makes up a temporary
+one and says so in its reply. Tell the person that password once, in your answer, and that they can change it any time in Flinger
+under Keys once they have claimed the app. This is the one value you do say out loud; never write it into a file or the app. If the
+person wants a password of their own, they set it themselves in Flinger → Manage → Keys (never in this chat).
 
 **What next — offer it, don't just stop at the link.** `fling.py` prints these when the app is live; relay them one at a
 time, in this order (`reference/next.md` has the detail):

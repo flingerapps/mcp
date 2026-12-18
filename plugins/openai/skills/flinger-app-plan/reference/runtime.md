@@ -15,7 +15,7 @@ WHERE IT RUNS — SERVERLESS (static pages + small functions, no always-on serve
 - Never invent an output folder. A deploy that reports "No Output Directory named public found" means the site was built somewhere the host does not serve.
 - If you do declare an output folder (`Output: dist` in FLING.md), keep it SELF-CONTAINED: a plain folder inside the app, built by a plain `build` script in package.json. Anything that changes directory (cd ...), chains commands (&&) or walks upwards (../) is IGNORED as well, because it points outside what was uploaded — and then the deploy looks in the wrong place.
 - Do not add a Procfile. Flinger reads one as "this app needs an always-on server", which starts slower and costs more; only a Python app that genuinely needs a long-running process should have one.
-- Pages are static files. Everything that must run on a server is a small function in the api/ folder: each file (for example api/content.js) exports one default handler (req, res), answers one request in under 30 seconds, and becomes /api/content. No Express app, no app.listen, no long-running server.js.
+- Pages are static files. Everything that must run on a server is a small function in the api/ folder: each file (for example api/content.js) exports one default handler (req, res), answers one request in under a minute, and becomes /api/content. No Express app, no app.listen, no long-running server.js.
 - Give each page its own file at its own path — public/admin/index.html for /admin — so every address, including /admin, works on a direct visit and a refresh with no rewrites. Only a client-side router needs a rewrite to /index.html.
 - BOTH /admin AND /admin/ must work, and so must both forms of every other page. People type the address from memory and leave the slash off — or add one — and a 404 there reads as "the app is broken". Serve one and redirect the other with a 301, or serve both: give each page its own folder with an index.html (public/admin/index.html); in an Express app register both, app.get(['/admin', '/admin/'], ...). Test both by typing them, including after a refresh.
 - Create the database pool once at the top of a shared module (for example lib/db.js) with max 1–3 connections, so warm invocations reuse it. Never assume a function stays alive between requests.
@@ -31,7 +31,7 @@ FLING.md begins with these lines, exactly in this form, so Flinger deploys the a
 Runtime: server — start: npm start
 Why: the app needs a process that keeps running
 Shared data: yes — admin and guards on different phones read each other's records
-Contract: 2026-12-10d
+Contract: 2026-12-18b
 The `Shared data:` line is mandatory, whatever the runtime. Answer it honestly: `yes — <who reads what someone else wrote>` or `no — <why each person's data is only theirs>`. If ANY person or device sees data another one entered (staff and owner, customers and a dashboard, roles, logins, orders, bookings, attendance, reports), it is `yes`, the runtime is serverless or server, and the data is saved in the database through the app's own API. `Shared data: yes` with `Runtime: static` is refused. localStorage and IndexedDB never leave one browser — they are not storage for shared data. Writing "backend pending" or "known limit: no shared database" and shipping anyway is not allowed: stop and build it.
 Because this is a server app, the Runtime line NAMES its start command, and that exact script must exist in package.json (or pyproject.toml). Without it the app cannot deploy.
 
@@ -66,7 +66,7 @@ Data and services:
 - Scheduled jobs — declare each in FLING.md as `Cron: <min hour day month weekday> <path>` (UTC), e.g. `Cron: 0 5 * * * /api/digest`; the path does the job and finishes within a request. A server that stays running may schedule inside itself instead (node-cron, APScheduler).
 - Realtime — WebSockets (socket.io or ws) from the app's own server, on PORT, at a path on its own address; the client reconnects when the connection drops (an update or a wake closes it); keep what must outlast a connection in the database.
 Declined by name — never use these: Java · .NET · Ruby on Rails · Laravel / PHP · Elixir · Rust. An app in one of these is refused at upload with an explanation.
-Never depend on: Redis (an app that requires it cannot deploy at all); background queues (BullMQ, Celery, Sidekiq); a persistent filesystem; any single request that takes longer than about 30 seconds.
+Never depend on: Redis (an app that requires it cannot deploy at all); background queues (BullMQ, Celery, Sidekiq); a persistent filesystem; any single request that takes longer than about 60 seconds.
 
 ---
 
@@ -74,7 +74,7 @@ IF THE IDEA NEEDS SOMETHING FLINGER CANNOT RUN, BUILD THIS INSTEAD
 Do not drop the feature and do not ignore the constraint. Substitute:
 - Reminders or notifications → a `Cron:` job that sends them on time, a "Due today" list, and add-to-calendar links.
 - File uploads → storage.from("uploads") — never the server's disk.
-- Background processing → inside the request and under 30 seconds. Split longer work into steps the person triggers.
+- Background processing → inside the request and under a minute. Split longer work into steps the person triggers; stream long AI answers.
 - Caching → PostgreSQL or a signed cookie.
 - Sessions → a signed cookie or a PostgreSQL table.
 - A job queue → a status column and a "process next" action.

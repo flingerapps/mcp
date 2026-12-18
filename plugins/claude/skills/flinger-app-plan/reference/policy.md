@@ -46,12 +46,11 @@ leave out the part that makes it one of these. That is the same as building it.
 | Custom domains   | none                       | 3                                          | 10                      |
 | Flinger badge    | on apps                    | none                                       | none                    |
 
-**Plus (the beta):** while it runs, accounts that signed in and claimed an app have no app limit; unclaimed links and everyone else follow the table above. `fling.py --account` prints what an account really has.
+**Plus (the beta):** while it runs, accounts that signed in and claimed an app have no app limit; unclaimed links and everyone else follow the table above. The `account` tool says which plan they are on and the numbers that account really has.
 
 "Pages-only": a menu, a portfolio, a landing page. "A server side": anything running behind the page (accounts, a database, an API).
 
-**Plan around it, without asking.** Assume an unclaimed link, which is Free. If you can run commands, run
-`python scripts/fling.py --account` BEFORE you choose what to build. Never ask the person which plan they are on. Then:
+**Plan around it, without asking.** Assume an unclaimed link, which is Free. Call `account` BEFORE you choose what to build. Never ask the person which plan they are on. Then:
 
 - Signed in and the plan covers a server side (accounts, a database, an API): build the full version.
 - Signed in but the plan is FULL: **build it anyway and fling it.** Flinger puts it up unclaimed and says so. Give the person the

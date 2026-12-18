@@ -29,6 +29,11 @@ Flinger is not affiliated with, and not endorsed by, any of them. Their names ar
 Design Taste (MIT), Better Design (MIT), Superdesign (MIT, its method only), Paper Shaders (Apache-2.0), UI Layouts (MIT),
 Canvas UI (MIT + Commons Clause) and Trickle UI Kit (MIT). Their licences and conditions are listed next to each one there.
 
+## Sources of ideas for Pilot's design review
+
+We analysed the free, open-source [Impeccable](https://impeccable.style) skill (Apache-2.0, by Paul Bakaus) and wrote some review
+rules from ideas in it, in our own words and code.
+
 ## How credit reaches the app and the person
 
 - **In the app:** every library an app uses goes in that app's own `THIRD-PARTY.md` with its licence text. The skill checks it

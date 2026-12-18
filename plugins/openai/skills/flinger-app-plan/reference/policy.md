@@ -46,28 +46,19 @@ leave out the part that makes it one of these. That is the same as building it.
 | Custom domains   | none                       | 3                                          | 10                      |
 | Flinger badge    | on apps                    | none                                       | none                    |
 
-**Plus (the beta).** While the beta runs, every account that has signed in and claimed an app is on **Plus**: any number of
-apps, with or without a server side, and the Flinger banner stays. Plus is not something anyone picks or buys. People outside
-the beta, and every unclaimed link, stay on Free or Pro, and the limits above and below apply to them in full. So:
-`fling.py --account` saying "Plus plan" means no app limit; "Free plan" or "Pro plan" means the table above. (An admin can raise
-one account's numbers; `--account` always prints the numbers that account really has.)
+**Plus (the beta):** while it runs, accounts that signed in and claimed an app have no app limit; unclaimed links and everyone else follow the table above. `fling.py --account` prints what an account really has.
 
-"Pages-only" is a menu, a portfolio, a landing page — what the browser shows as it is. "A server side" is anything that
-needs something running behind the page: sign-ins with their own accounts, orders saved in a database, an API.
+"Pages-only": a menu, a portfolio, a landing page. "A server side": anything running behind the page (accounts, a database, an API).
 
-**Plan around it, without asking.** Assume the person starts with an unclaimed link, which is Free. The ONLY way to know
-more is `python scripts/fling.py --account`, which prints the account and its plan; so if you can run commands, run it
-BEFORE you choose what to build. Never ask the person which plan they are on: most can't answer. Then:
+**Plan around it, without asking.** Assume an unclaimed link, which is Free. If you can run commands, run
+`python scripts/fling.py --account` BEFORE you choose what to build. Never ask the person which plan they are on. Then:
 
 - Signed in and the plan covers a server side (accounts, a database, an API): build the full version.
-- Signed in but the plan is FULL (no room for another app, or for this kind): **build it anyway and fling it.** Flinger puts it up as an
-  unclaimed app and says so (`fling.py` prints "your plan is full … I put it up as an unclaimed app"). Give the person the claim link
-  and tell them in one line: they open it, see their plan options (or free some room), and the app is theirs straight after. Don't stop,
-  don't ask them to delete something first, and don't shrink the app to fit.
-- Anything else (a chat with no tools, a tool that isn't signed in, or Free): build what the idea needs and put it online
-  as an unclaimed link, as always. If Flinger refuses because the app has a server side, it says so in words: tell the
-  person plainly, offer the pages-only version, and say that signing in and claiming the app in an account that includes
-  a server side keeps the full one. Don't send the same app again.
+- Signed in but the plan is FULL: **build it anyway and fling it.** Flinger puts it up unclaimed and says so. Give the person the
+  claim link in one line: they open it, see their plan options (or free some room), and it's theirs. Don't stop, ask them to delete something, or shrink the app.
+- Anything else (no tools, not signed in, or Free): build what the idea needs and put it up as an unclaimed link. If Flinger
+  refuses the server side, tell the person plainly, offer the pages-only version, and say claiming it in an account that
+  includes a server side keeps the full one. Don't send the same app again.
 - In a chat with no tools, an app with sign-in or a database is handed over like any other, with one added line before the
   files: "This one has sign-in and a database, so you'll need to sign in at go.flinger.ai first. If Flinger says your plan
   doesn't cover it, come back and I'll make the simpler version."

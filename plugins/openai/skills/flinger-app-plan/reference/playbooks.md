@@ -20,16 +20,22 @@ NAME THE KIND OF SCREEN: sell (landing, pricing, campaign: bold and richly anima
 SHOW A SHORT PLAN, then build without waiting: the sections, each section's colour, one or two scroll effects, the memorable moment.
 
 ## Build from tokens up
-BUILD IN THIS ORDER: design tokens (colours, type, spacing, radius, shadows, motion durations); shared components (button, input, card, modal, toast, nav); the page shell and its background; fonts, with fallbacks; screens last, which never restyle a shared component one-off. Replace every library component's own colours, spacing and durations with your tokens. One animation engine per page: never mix `motion` and GSAP.
+BUILD IN THIS ORDER: design tokens (colours, type, spacing, radius, shadows, motion durations); shared components (button, input, card, modal, toast, nav); the page shell and its background; fonts, served from the app itself (an `@fontsource` package, or the font files beside the page; never linked from Google, which hands every visitor's address to Google) with fallbacks; screens last, which never restyle a shared component one-off. Replace every library component's own colours, spacing and durations with your tokens. One animation engine per page: never mix `motion` and GSAP.
 
 ## Sell pages default to rich, live, 3D
-ON A SELL OR SHOWCASE PAGE (landing, campaign, launch, product, pricing, portfolio), THE DEFAULT IS AMBITIOUS, EVEN WHEN THE PERSON SAYS NOTHING ABOUT MOTION OR 3D. Build it live, animation-rich and scroll-driven: a pinned or travelling hero, scenes that change as you scroll, an animated textured background, hover and drag that answer, numbers that count, type that moves. If the page is about a physical thing (a can, bottle, shoe, watch, device, car, a building, a dish), make that thing the 3D hero, drawn in code (see THREE_D). If it is not a physical thing, build the one memorable moment from the client's own world instead, and add 3D only when it earns its place. Say what you chose in the short plan and offer to calm it down; never ask first whether they want motion. A plain page with fade-ups is a failure here, not a safe choice. This does NOT apply to a working tool (operate): that stays calm and fast.
+ON A SELL OR SHOWCASE PAGE (landing, campaign, launch, product, pricing, portfolio), THE DEFAULT IS AMBITIOUS, EVEN WHEN THE PERSON SAYS NOTHING ABOUT MOTION OR 3D. Build it live, animation-rich and scroll-driven: a pinned or travelling hero, scenes that change as you scroll, an animated textured background, hover and drag that answer, numbers that count, type that moves. Every such page has a 3D hero, drawn in code (see THREE_D): the thing itself when it is physical (a can, bottle, shoe, watch, device, car, a building, a dish), otherwise one object from the client's own world. The hero is a real picture first (see PICTURES), with the 3D and the motion layered on it, never in its place. Say what you chose in the short plan and offer to calm it down; never ask first whether they want motion. A plain page with fade-ups is a failure here, not a safe choice. This does NOT apply to a working tool (operate): that stays calm and fast, with one small 3D object (see THREE_D).
 
 ## Landing-page craft
 ON A LANDING PAGE: sections answer hover, press, scroll or drag (strongly recommended, never for its own sake). Use whole bands of palette colour rather than scattered accents. Make the headline or the key numbers the picture. Use a gradient only with a job (joining two sections' colours, a corner glow, a closing glow). One orchestrated moment, not a fade-up on every section: ease cubic-bezier(0.16, 1, 0.3, 1), animate only transform, opacity, filter and clip-path. Smooth scroll (Lenis, lerp 0.1, syncTouch off, anchors on) is for landing pages only and off under reduced motion. Use real prices, hours, photos and answers.
 
-## A 3D product on a showcase page
-A 3D PRODUCT is allowed on a showcase or sell page only, never on a working tool, and only when no approved library draws the client's own object. Draw it in code as ONE WebGL2 canvas (about 350 lines is normal: a lathe shape, a painted label, a lighting shader) that travels through the sections with the scroll and answers drag or pointer. Rules: one canvas; pixel ratio at most 1.75; nothing drawn while the tab is hidden; the first screen still under 100 KB of CSS and JavaScript; if WebGL2 is missing the canvas hides and every section's copy stands on its own; under reduced motion no spin, fizz, smooth scroll or pinned scene. Never a stock or generic 3D render.
+## 3D from the page's own subject
+EVERY page has 3D, sized to the page, and it shows the page's own subject (a fossil atlas: a skull; a hair salon: scissors; a shop: the thing it sells), never a stock ring, cube or blob. A showcase or sell page gets a 3D hero. A working tool gets one small object, 160px at most, in its header, sign-in or empty screens: never over a table or a form, no scroll effects, made large only if the person asks. For a hero, use an approved library only if it draws the client's own object; otherwise draw it in code as ONE WebGL2 canvas (about 350 lines is normal: a lathe shape, a painted label, a lighting shader) that travels through the sections with the scroll and answers drag or pointer. Rules: one canvas; pixel ratio at most 1.75; nothing drawn while the tab is hidden; the first screen still under 100 KB of CSS and JavaScript; if WebGL2 is missing the canvas hides and every section's copy stands on its own; under reduced motion no spin, fizz, smooth scroll or pinned scene. Never a stock or generic 3D render.
+
+## Pictures on every page that sells or shows
+A PAGE THAT SELLS OR SHOWS SOMETHING SHIPS WITH PICTURES, EVEN UNASKED: ONE LARGE ONE ON THE FIRST SCREEN AND ONE PER THING IT OFFERS. No imagery looks like a form (a dashboard or form-only tool needs none). TRY EACH SOURCE IN ORDER: 1) the owner's photos; 2) pictures you generate from one art direction (subject, light, palette, angle), no words in them; 3) public-domain photos from https://api.openverse.org/v1/images/?q=SUBJECT&license=cc0,pdm, looked at, then saved in the app; 4) only when none is possible: no picture, no grey box or held-open space, and say so at hand-over. NEVER write an image address from memory or use picsum, pravatar or source.unsplash.com. A made or free picture sets the mood: never pass it off as their product, premises or staff, or put it beside a testimonial. Text over it sits on a calm area or scrim. Name the stand-ins at hand-over.
+
+## Remove the tells of a generated site
+REMOVE THESE TELLS BEFORE HAND-OVER: one 4 or 8 point spacing scale; at most three radii and two shadow styles; hover and press never shift the layout; no sparkle icon or emoji-as-icon; every link, social icon, tab, accordion, carousel, modal and toggle works (a social icon links to the real profile or goes, never `#`); testimonials are attributable (name, role, link) or left out; the footer names the real owner and the current year; one clear promise on the first screen.
 
 ## Real brands
 A drawn product of a real company stays a local concept, never published, unless the person owns the brand or is licensed to use it.
@@ -69,11 +75,11 @@ fade-and-rise on everything: if everything moves, nothing leads.
 
 ## Colorize (stock_look, purple_gradient, round_everything)
 One ground, one accent taken from the business's own world, one text colour. No purple-to-blue gradient, no gradient headline, no glowing
-blobs. If you remove the neon, do not replace it with cream paper and an italic serif: that is the same habit with the opposite costume.
+blobs. Cream paper with an italic serif is just as common a default, so don't reach for that either.
 
-## Distill (kpi_hero, numbered_labels, new_pill, overcorrected, paper_edition)
+## Distill (kpi_hero, numbered_labels, new_pill, paper_edition)
 Take a trick away. Cut the strip of big numbers unless each number is true and specific. Drop "01, 02, 03" unless the order matters. Drop the
-"New" pill. Keep at most one of: italic accent word, spaced capital labels, pill buttons.
+"New" pill. Set headlines and labels plainly.
 
 ## Background (plain_background)
 The first screen needs something behind the words: a pattern or grain in the palette's own colours, soft light, a photograph, or a slow animated

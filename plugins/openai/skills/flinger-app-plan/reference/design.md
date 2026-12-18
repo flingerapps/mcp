@@ -4,7 +4,7 @@ _Generated from Prompt Lab. Do not edit by hand._
 
 THE LOOK — NOTEBOOK — handwritten, human, slightly imperfect
 Build it with exactly these numbers, not with your own defaults. This is the difference between an app that looks made and one that looks generated.
-- Type: Patrick Hand for headings and small labels, Inter (400/500) for anything people must read carefully, from Google Fonts with a fallback stack. Headline clamp(2.2rem, 6vw, 3.4rem)/1.1.
+- Type: Patrick Hand for headings and small labels, Inter (400/500) for anything people must read carefully, served from the app (`@fontsource`) with a fallback stack. Headline clamp(2.2rem, 6vw, 3.4rem)/1.1.
 - Ground #FBF7EC (paper), surface #FFFDF6, text #2A2721, muted #6F6959, rule #E4DCC7. Draw faint ruled lines behind long text blocks with a repeating-linear-gradient. Add <meta name="theme-color" content="#FBF7EC">.
 - Accent: #C3452F with #96331F (pencil red). The accent carries the primary action and the one thing each screen is about — never both sides of the same control, never a whole page of it.
 - Radius 6px with slightly uneven 2px borders. Important cards look taped down: a small rotated tape strip at one corner. Checkboxes and ticks are drawn, not default.
@@ -18,7 +18,7 @@ Build it with exactly these numbers, not with your own defaults. This is the dif
 NOTHING MAY LOOK LIKE A DEFAULT
 The tell of an AI-built app is browser defaults showing through. Style every one of these, or it looks unfinished:
 - Links (never the blue underlined default), :focus-visible rings (a ring in the app's own colours, never the browser's), ::placeholder, ::selection, checkboxes and radios, scrollbars in dark themes, and disabled states.
-- Load the two fonts from Google Fonts with a preconnect and a real fallback stack. A system-font app looks like a form, not a product.
+- Serve the two fonts from the app itself: an `@fontsource/<name>` package, or the .woff2 files beside the page with `@font-face`, plus a real fallback stack. Never link fonts.googleapis.com: it hands every visitor's address to Google, which European privacy law counts against the owner. A system-font app looks like a form, not a product.
 - No emoji inside a heading — put it in a small eyebrow badge above the heading instead, where it cannot break the line.
 - NEVER accent on accent. Anything sitting on an accent panel — a badge, a chip, a button — uses the ground colour or a solid dark/light block behind it, whichever passes 4.5:1 against that panel. Check every pairing you invent, especially a badge on a highlighted pricing card: that is the single most common unreadable spot.
 - Pick text on any accent automatically: dark text on a light accent, light text on a dark one. If you cannot say which, it fails.
@@ -136,7 +136,7 @@ The <head> decides the browser tab, the home-screen icon and the card people see
 
 THE LOOK — GARDEN — sage, unhurried, alive
 Build it with exactly these numbers, not with your own defaults. This is the difference between an app that looks made and one that looks generated.
-- Type: Lora (600) for headings, Nunito Sans (400/600) for everything else, from Google Fonts with a fallback stack. Headline clamp(2.1rem, 6vw, 3.4rem)/1.12. Body 17px/1.62.
+- Type: Lora (600) for headings, Nunito Sans (400/600) for everything else, served from the app (`@fontsource`) with a fallback stack. Headline clamp(2.1rem, 6vw, 3.4rem)/1.12. Body 17px/1.62.
 - Ground #F4F7F0 (morning), surface #FFFFFF, raised #E9F0E2, text #1F2A22, muted #63705F, hairline #D8E3CE. Add <meta name="theme-color" content="#F4F7F0">.
 - Accent: #B4653A with #8C4A28 (clay). The accent carries the primary action and the one thing each screen is about — never both sides of the same control, never a whole page of it.
 - Radius, organic: 20px on cards but 28px on one corner so nothing is a perfect rectangle. Borders 1.5px in the hairline colour. A single soft shadow (0 6px 18px rgba(40,60,35,.08)).
@@ -149,7 +149,7 @@ Build it with exactly these numbers, not with your own defaults. This is the dif
 
 THE LOOK — ARCADE — dark, precise, quick
 Build it with exactly these numbers, not with your own defaults. This is the difference between an app that looks made and one that looks generated.
-- Type: Space Grotesk (500/700) for headings, Inter (400/500) for everything else, from Google Fonts with a preconnect and a fallback stack. Headline clamp(2.2rem, 6.5vw, 3.6rem)/1.1, tracking -0.02em. Body 16px/1.55. All numbers tabular-nums.
+- Type: Space Grotesk (500/700) for headings, Inter (400/500) for everything else, served from the app (`@fontsource`) with a fallback stack. Headline clamp(2.2rem, 6.5vw, 3.6rem)/1.1, tracking -0.02em. Body 16px/1.55. All numbers tabular-nums.
 - Ground #0B0D10, surface #151A20, raised #1D242C, text #F2F5F8, muted #9AA7B4, hairline rgba(255,255,255,.08). Red #FF5C5C only for errors. Add <meta name="theme-color" content="#0B0D10">.
 - Accent: #C7F751 with #9BD22C (electric lime). The accent carries the primary action and the one thing each screen is about — never both sides of the same control, never a whole page of it.
 - Radius 12px. 1px hairline borders, and on the primary button an inset accent line plus a soft outer glow (0 8px 24px accent at 18%). 12px inside controls, 24px between groups.
@@ -162,7 +162,7 @@ Build it with exactly these numbers, not with your own defaults. This is the dif
 
 THE LOOK — TERMINAL — monospaced, dense, for people who like tools
 Build it with exactly these numbers, not with your own defaults. This is the difference between an app that looks made and one that looks generated.
-- Type: JetBrains Mono (400/700) for absolutely everything, from Google Fonts with a fallback stack. Headline clamp(1.9rem, 5vw, 2.8rem)/1.2, tracking -0.01em. Body 15px/1.6. Labels uppercase with 0.1em tracking.
+- Type: JetBrains Mono (400/700) for absolutely everything, served from the app (`@fontsource`) with a fallback stack. Headline clamp(1.9rem, 5vw, 2.8rem)/1.2, tracking -0.01em. Body 15px/1.6. Labels uppercase with 0.1em tracking.
 - Ground #0A0F0C, surface #111A14, raised #16231B, text #D8E8DC, muted #7E9186, hairline rgba(120,255,180,.12). Add <meta name="theme-color" content="#0A0F0C">.
 - Accent: #3DF58B with #1FC96B (phosphor green). The accent carries the primary action and the one thing each screen is about — never both sides of the same control, never a whole page of it.
 - Radius 4px. 1px hairline borders, and a thin accent bar down the left of any active row. Prefix section titles with a small caret (>) and keep everything on an exact 8px grid.
