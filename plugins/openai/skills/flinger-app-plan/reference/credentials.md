@@ -90,8 +90,10 @@ The person adds every value themselves, in Flinger (the dashboard's Manage → K
     Never hard-code `api.resend.com`: that skips Flinger's sending and fails with a key that isn't a real Resend key.
   - Write `from` as you like — Flinger **replaces it** with the app's own address on Flinger's domain (the app's name as the sender). Replies go to
     the app's owner unless you set `reply_to`.
-  - Keep each email to **no attachments** (link to the file), **at most 20 recipients**, and a modest rate (about ten a minute, a
-    hundred a day for the app). A refusal comes back as an ordinary error response — show "we couldn't send that email yet".
+  - Attachments: **at most 3, 1 MB in all**, as base64 `content` with a `filename` — pictures (PNG, JPG, GIF, WebP), PDF, `.ics`,
+    `.txt` or `.csv` only (a ticket's QR code, a receipt). Keep each email to **at most 20 recipients** and a modest rate (about ten
+    a minute, a hundred a day for the app). A refusal comes back as an ordinary error response — never tell the visitor the email
+    is on its way unless the send succeeded; show "we couldn't send that email yet".
   - **From their own domain:** the owner adds their own `RESEND_API_KEY` in Manage → Keys (and verifies a domain with Resend); Flinger then
     steps aside. Tell them this only if they ask for mail from their own address.
   - Read the key from the environment, list it **empty** in `.env.example`, never call the provider from the browser, and make a
