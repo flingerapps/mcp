@@ -327,9 +327,14 @@ export function createHandler(opts: HttpOptions = {}) {
       try {
         body = JSON.parse(await readBody(req, DISCOVERY_MAX_BYTES));
       } catch {
+        log("listed indexer sent a body that isn't JSON: 401");
         return unauthorized(res, "Sign in to Flinger to use this connector.");
       }
-      if (!onlyDiscovery(body)) return unauthorized(res, "Sign in to Flinger to use this connector.");
+      if (!onlyDiscovery(body)) {
+        const methods = (Array.isArray(body) ? body : [body]).map((m) => String((m as { method?: unknown })?.method ?? "?")).join(",");
+        log(`listed indexer asked for more than discovery (${methods.slice(0, 100)}): 401`);
+        return unauthorized(res, "Sign in to Flinger to use this connector.");
+      }
       return answer(req, res, body, new FlingerClient({ apiBase: opts.apiBase, fetchImpl: opts.fetchImpl }));
     }
     const client = new FlingerClient({
