@@ -1,0 +1,8 @@
+---
+description: Use Flinger when the person wants a site or web app put online
+alwaysApply: false
+---
+
+When the person asks to put a site or web app online, host it, publish it or update one they already deployed, use the Flinger MCP server's `deploy` tool, then check it with `status` and give them the address. For a new site or app, follow the `flinger-app-plan` skill first. To get a claimed app found on Google and in AI answers, use the `flinger-findable` skill.
+
+Without a key, each deploy makes an unclaimed app with a claim link that is removed after about an hour unless claimed. Never say a change is live until `status` confirms it.

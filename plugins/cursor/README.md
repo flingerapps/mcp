@@ -12,6 +12,13 @@ Ask: "Use Flinger to put this folder online."
 
 Without a key, each deploy makes a new app with a claim link, removed after about an hour unless you claim it. To update apps in your account, set FLINGER_KEY in the environment Cursor runs in.
 
+## Skills
+
+- flinger-app-plan turns a plain-language wish into a build plan with the deploy rules Flinger enforces, then builds it.
+- flinger-findable gets a claimed app found on Google and in AI answers (robots.txt, sitemap, llms.txt, structured data).
+
+A rule also tells Cursor to reach for Flinger when you ask to put something online.
+
 ## Tools
 
 - deploy puts a project online, or updates it at the same address.

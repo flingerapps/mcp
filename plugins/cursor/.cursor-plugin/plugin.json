@@ -1,11 +1,11 @@
 {
   "name": "flinger",
-  "version": "0.2.25",
-  "description": "Your AI builds it. Flinger runs it. Deployment and hosting for your business, from Cursor: put sites and web apps online at a real address, update them in place and check they are live.",
+  "version": "0.3.0",
+  "description": "Your AI builds it. Flinger runs it. Deployment and hosting for your business, from Cursor: plan and build a site or web app, put it online at a real address, update it in place, check it is live, and get it found on Google and in AI answers.",
   "author": { "name": "Flinger" },
   "homepage": "https://flinger.ai/mcp/",
   "repository": "https://github.com/flingerapps/mcp",
   "license": "MIT",
-  "keywords": ["deploy", "publish", "website", "hosting"],
+  "keywords": ["deploy", "publish", "website", "hosting", "web app", "seo"],
   "logo": "logo.png"
 }
