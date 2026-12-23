@@ -1,6 +1,6 @@
 # Flinger deploy rules — fallback copy
 
-_Version 2026-12-18b._
+_Version 2026-12-24._
 
 ## What Flinger runs — choose only from this
 
@@ -150,4 +150,4 @@ a Deno app, a .NET app, an Elixir app, a Java app, a Laravel app, a PHP app, a R
 
 In your own words — warm, short, no jargon — tell them: it's ready; if you could run commands, give them the live link and the claim link; if not, a .zip to upload at go.flinger.ai; for any change, come back to this chat and put the new version up the same way (same link, data kept); and Flinger keeps the previous version, so they can go back.
 
-*Flinger contract 2026-12-18b.*
+*Flinger contract 2026-12-24.*

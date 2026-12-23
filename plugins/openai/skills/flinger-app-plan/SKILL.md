@@ -77,8 +77,7 @@ Rules that keep this from being skipped:
 weapons sales, illegal goods, crypto trading or money transmission, and won't host lending, debt relief, CBD, online
 pharmacy, timeshare/travel clubs or tobacco/vape sales without a licence review. If the idea is one of those, say so in
 one plain sentence, offer the nearest thing that is allowed, and build nothing until they pick. Never reword an app to
-get past the scan. The same file says what each plan holds (Free: 3 apps, 1 with a database; Pro: 5 apps, 3 with a database,
-no badge) — shape the app to the person's plan, but never stop for it: a plan that is full still gets the app, as an unclaimed link
+get past the scan. The same file says what each plan holds (Free: 1 app plus 3 temporary flings; Launch: $9 an app, $29 if always-on; Pro: $39, 5 apps, no badge) — shape the app to the person's plan, but never stop for it: a plan that is full still gets the app, as an unclaimed link
 the person claims after moving up.
 
 ## 2. Fetch the deploy rules — always
@@ -102,7 +101,7 @@ GET https://go.flinger.ai/api/v1/capabilities?format=text
 
 Use the returned `text` VERBATIM as the last section of the prompt you write, so its checklist is the
 last thing read. It is the only authority on what Flinger runs. If the fetch fails, use
-`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-18b`.
+`reference/contract.md` instead and say in one line that the rules may be out of date. Bundled copy: `2026-12-24`.
 
 ## 3. Decide the shape
 

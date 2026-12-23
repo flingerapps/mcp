@@ -38,13 +38,9 @@ leave out the part that makes it one of these. That is the same as building it.
 
 ## What each plan holds
 
-|                  | Free                       | Pro                                        | Business (coming soon)  |
-|------------------|----------------------------|--------------------------------------------|-------------------------|
-| Apps online      | 3                          | 5                                          | 30                      |
-| …with a database | 1                          | 3                                          | 10                      |
-| Always-on server | none                       | 1                                          | 3                       |
-| Custom domains   | none                       | 3                                          | 10                      |
-| Flinger badge    | on apps                    | none                                       | none                    |
+- **Free:** 1 free app (1 database), plus 3 temporary flings that last 14 days, no always-on server, badge on apps.
+- **Launch:** $9 a month for each app you keep live: no timer, its own domain, a quieter badge. Always-on app: $29 a month, paid first.
+- **Pro:** $39 a month ($390 a year): 5 apps (3 with a database), 3 domains, 1 always-on server, no badge. Business: later.
 
 **Plus (the beta):** while it runs, accounts that signed in and claimed an app have no app limit; unclaimed links and everyone else follow the table above. `fling.py --account` prints what an account really has.
 
