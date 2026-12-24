@@ -232,8 +232,8 @@ It deletes an app only when you ask and confirm it by name, and never with an ac
 |---|---|
 | Claude Desktop extension | `npm run mcpb` builds `build/flinger.mcpb` from [mcpb/manifest.json](mcpb/manifest.json) |
 | Claude plugin (hosted connector + skills) | [plugins/claude](plugins/claude), listed by [.claude-plugin/marketplace.json](.claude-plugin/marketplace.json) |
-| OpenAI plugin (ChatGPT and Codex directory) | [plugins/openai](plugins/openai) |
-| Cursor plugin | [plugins/cursor](plugins/cursor) |
+| OpenAI plugin (ChatGPT and Codex directory) | [plugins/openai](plugins/openai), [live in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b17f990eaec8191b8b0db4d4ef8fabc) |
+| Cursor plugin | [plugins/cursor](plugins/cursor), [live in the Cursor marketplace](https://cursor.com/marketplace/cursor/flinger) |
 | Install notes for AI agents | [llms-install.md](llms-install.md) |
 | Registry entry | [server.json](server.json) |
 
