@@ -8,7 +8,7 @@ This [MCP](https://modelcontextprotocol.io) server connects Claude, Cursor and o
 
 ```
 You:        Put this online.
-Assistant:  Flinger deployed it: https://your-app.flinger.ai
+Assistant:  Flinger deployed it: https://your-app.flinger.app
             Open this link within the hour to claim it and keep it: …
 ```
 
@@ -38,6 +38,12 @@ You don't need an account, hosting setup, DNS or a deploy pipeline to try it. Yo
 - **Portfolios and landing pages:** publish a personal site straight from the chat.
 - **Internal tools:** put a quick dashboard or form where your team can open it.
 - **Iteration:** once signed in, ask for a change and redeploy to the same address.
+
+### Look before you install
+
+[![Flinger MCP server](https://glama.ai/mcp/servers/flingerapps/mcp/badges/score.svg)](https://glama.ai/mcp/servers/flingerapps/mcp)
+
+Browse the tools and check the quality score on [Glama](https://glama.ai/mcp/servers/flingerapps/mcp), or test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector).
 
 ## Quick start
 
