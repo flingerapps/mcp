@@ -42,6 +42,8 @@ You don't need an account, hosting setup, DNS or a deploy pipeline to try it. Yo
 ### Look before you install
 
 [![Flinger MCP server](https://glama.ai/mcp/servers/flingerapps/mcp/badges/score.svg)](https://glama.ai/mcp/servers/flingerapps/mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-flingerapps-mcp-e111d4d2/badge.svg)](https://www.tensorblock.co/mcp/servers/github-flingerapps-mcp-e111d4d2)
+
 
 Browse the tools and check the quality score on [Glama](https://glama.ai/mcp/servers/flingerapps/mcp), or test the server online with the [MCP Inspector](https://glama.ai/mcp/inspector).
 
